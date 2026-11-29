@@ -21,7 +21,7 @@ import {
   DEFAULT_DISCOVERY_FILTERS,
   StudentDiscoveryView,
 } from './components/StudentDiscoveryView';
-import { clearWorkspaceAccessToken } from './lib/firebase';
+import { clearWorkspaceAccessToken } from './lib/googleWorkspace';
 import { parthaApi } from './services/api';
 import type {
   AdminBootstrapStatus,

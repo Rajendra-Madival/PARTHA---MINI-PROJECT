@@ -304,4 +304,49 @@ describe('Phase V3-3 (Revised): Single Hero arrow, clean V3-2b scenes, and Gate 
     );
     expect(authRender.container.textContent).toContain('Alumni Registration');
   });
+
+  it('requests and clears Google Workspace Forms OAuth token without Firebase', async () => {
+    const {
+      GOOGLE_FORMS_SCOPES,
+      clearWorkspaceAccessToken,
+      getWorkspaceAccessToken,
+      requestGoogleFormsPermission,
+    } = await import('../src/lib/googleWorkspace');
+
+    clearWorkspaceAccessToken();
+    expect(getWorkspaceAccessToken()).toBeNull();
+
+    const requestAccessToken = vi.fn();
+    let capturedScope = '';
+
+    (window as unknown as { google?: unknown }).google = {
+      accounts: {
+        oauth2: {
+          initTokenClient: (config: {
+            client_id: string;
+            scope: string;
+            callback: (resp: { access_token?: string }) => void;
+          }) => {
+            capturedScope = config.scope;
+            return {
+              requestAccessToken: () => {
+                requestAccessToken();
+                config.callback({ access_token: 'gis-test-token' });
+              },
+            };
+          },
+        },
+      },
+    };
+
+    const token = await requestGoogleFormsPermission();
+    expect(token).toBe('gis-test-token');
+    expect(getWorkspaceAccessToken()).toBe('gis-test-token');
+    expect(requestAccessToken).toHaveBeenCalledTimes(1);
+    expect(capturedScope).toBe(GOOGLE_FORMS_SCOPES.join(' '));
+
+    clearWorkspaceAccessToken();
+    expect(getWorkspaceAccessToken()).toBeNull();
+    delete (window as unknown as { google?: unknown }).google;
+  });
 });
