@@ -81,7 +81,7 @@ function sceneLayer(name: string): ResponsiveLayerImage {
   };
 }
 
-export const HERO_IDLE_PRELOAD = '/landing/art/rama-draw.webp';
+export const HERO_IDLE_PRELOAD = '/landing/art/rama-ready.webp';
 
 export const SCENE_ARTWORKS: Record<SceneId, SceneArtworkConfig> = {
   hero: {

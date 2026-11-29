@@ -17,7 +17,7 @@ export function HeroBowOverlay({
 
   const dragStartRef = useRef<{ x: number; y: number; pointerId: number } | null>(null);
   const shotFiredRef = useRef(hasShot || reducedMotion);
-  const releaseTimerRef = useRef<number | null>(null);
+  const hasScrolledRef = useRef(false);
 
   const onRamaPoseChangeRef = useRef(onRamaPoseChange);
   onRamaPoseChangeRef.current = onRamaPoseChange;
@@ -32,46 +32,28 @@ export function HeroBowOverlay({
     onShootRef.current();
   }, []);
 
-  const triggerDrawThenFire = useCallback(
-    (drawDurationMs = 260) => {
-      if (shotFiredRef.current) return;
-      setIsDrawing(true);
-      onRamaPoseChangeRef.current('draw');
-
-      releaseTimerRef.current = window.setTimeout(() => {
-        fireShot();
-      }, drawDurationMs);
-    },
-    [fireShot],
-  );
-
-  // ~4.8s automatic shot fallback, or immediate shot on scroll/wheel
   useEffect(() => {
-    if (reducedMotion || hasShot) {
+    if (reducedMotion) {
       shotFiredRef.current = true;
+      onRamaPoseChangeRef.current('ready');
       return;
     }
 
-    const autoTimer = window.setTimeout(() => {
-      if (!shotFiredRef.current && !dragStartRef.current) {
-        triggerDrawThenFire(300);
-      }
-    }, 4800);
-
     const handleScrollIntent = () => {
-      if (shotFiredRef.current) return;
-      if (window.scrollY > 8) {
-        window.clearTimeout(autoTimer);
-        if (releaseTimerRef.current) window.clearTimeout(releaseTimerRef.current);
+      if (window.scrollY > 4) {
+        hasScrolledRef.current = true;
         fireShot();
+      } else if (hasScrolledRef.current && window.scrollY <= 2) {
+        hasScrolledRef.current = false;
+        shotFiredRef.current = false;
+        setIsDrawing(false);
+        onRamaPoseChangeRef.current('draw');
       }
     };
 
     const handleWheelIntent = (e: WheelEvent) => {
-      if (shotFiredRef.current) return;
-      if (e.deltaY > 4) {
-        window.clearTimeout(autoTimer);
-        if (releaseTimerRef.current) window.clearTimeout(releaseTimerRef.current);
+      if (e.deltaY > 2) {
+        hasScrolledRef.current = true;
         fireShot();
       }
     };
@@ -80,18 +62,16 @@ export function HeroBowOverlay({
     window.addEventListener('wheel', handleWheelIntent, { passive: true });
 
     return () => {
-      window.clearTimeout(autoTimer);
-      if (releaseTimerRef.current) window.clearTimeout(releaseTimerRef.current);
       window.removeEventListener('scroll', handleScrollIntent);
       window.removeEventListener('wheel', handleWheelIntent);
     };
-  }, [fireShot, hasShot, reducedMotion, triggerDrawThenFire]);
+  }, [fireShot, reducedMotion]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (shotFiredRef.current || reducedMotion) return;
 
     if (e.pointerType === 'touch') {
-      triggerDrawThenFire(180);
+      fireShot();
       return;
     }
 
@@ -115,17 +95,17 @@ export function HeroBowOverlay({
     if (shotFiredRef.current || reducedMotion) return;
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      triggerDrawThenFire(220);
+      fireShot();
     }
   };
 
   return (
     <>
-      {/* Invisible point anchor right at Rama's bowstring tip (single arrow path starts here) */}
+      {/* Invisible point anchor fallback at Rama's drawn arrow/bowstring line */}
       <div
         aria-hidden="true"
         data-arrow-origin="true"
-        className="pointer-events-none absolute left-[35.5%] top-[47%] -translate-x-1/2 -translate-y-1/2 w-1 h-1 opacity-0"
+        className="pointer-events-none absolute left-[35%] top-[43.4%] -translate-x-1/2 -translate-y-1/2 w-1 h-1 opacity-0"
       />
 
       {/* Clean, invisible interactive bow hit area over Rama (no blocking text label) */}
@@ -138,7 +118,7 @@ export function HeroBowOverlay({
           onPointerUp={handlePointerRelease}
           onPointerCancel={handlePointerRelease}
           onKeyDown={handleKeyDown}
-          style={{ left: '30%', top: '49%' }}
+          style={{ left: '30%', top: '46%' }}
           className={[
             'pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 w-[13%] min-w-[68px] h-[28%] min-h-[76px] rounded-full bg-transparent border-0 select-none touch-none',
             isDrawing ? 'cursor-grabbing' : 'cursor-grab',

@@ -79,7 +79,9 @@ export function LandingPage({
   );
   const [expandedStopId, setExpandedStopId] = useState<StoryWaypointScene['id'] | null>(null);
 
-  const [ramaPose, setRamaPose] = useState<'ready' | 'draw'>('ready');
+  const [ramaPose, setRamaPose] = useState<'ready' | 'draw'>(() =>
+    reducedMotion ? 'ready' : 'draw',
+  );
   const [hasHeroShot, setHasHeroShot] = useState<boolean>(reducedMotion);
 
   const showHorizonDebug = useMemo(() => {
@@ -91,7 +93,7 @@ export function LandingPage({
     return initScrollEngine(reducedMotion);
   }, [reducedMotion]);
 
-  // Preload rama-draw on idle after first paint for bow interaction readiness
+  // Preload rama-ready on idle after first paint for smooth pose transition on scroll/shot
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const win = window as Window & {
@@ -480,7 +482,7 @@ export function LandingPage({
                 opacity: reducedMotion ? 1 : 0,
                 pointerEvents: reducedMotion ? 'auto' : 'none',
               }}
-              className="absolute inset-x-0 bottom-0 h-screen z-40 overflow-y-auto bg-[#FAF7F0]"
+              className="absolute inset-x-0 bottom-0 h-screen z-40 overflow-hidden bg-[#FAF7F0]"
             >
               <div
                 data-gate-login-backdrop="true"
@@ -497,11 +499,16 @@ export function LandingPage({
                 <div className="absolute inset-0 bg-[#FAF7F0]/70 backdrop-blur-[2px] md:bg-gradient-to-r md:from-transparent md:via-[#FAF7F0]/15 md:to-[#FAF7F0]/68 md:backdrop-blur-none" />
               </div>
               <div
-                data-gate-login-align="true"
-                className="relative z-10 mx-auto flex min-h-full w-full max-w-[1380px] justify-center md:justify-end px-4 pt-20 pb-8 sm:px-8 md:px-10 lg:px-14 xl:px-20"
+                data-gate-login-scroll="true"
+                className="relative z-10 mt-16 h-[calc(100%-4rem)] w-full overflow-y-auto"
               >
-                <div className="my-auto w-full flex justify-center md:justify-end">
-                  {gateAuthSlot ?? <FallbackGateLogin onOpenAuth={onOpenAuth} />}
+                <div
+                  data-gate-login-align="true"
+                  className="mx-auto flex min-h-full w-full max-w-[1380px] justify-center md:justify-end px-4 py-4 sm:px-8 sm:py-6 md:px-10 lg:px-14 xl:px-20"
+                >
+                  <div className="my-auto w-full flex justify-center md:justify-end">
+                    {gateAuthSlot ?? <FallbackGateLogin onOpenAuth={onOpenAuth} />}
+                  </div>
                 </div>
               </div>
             </div>

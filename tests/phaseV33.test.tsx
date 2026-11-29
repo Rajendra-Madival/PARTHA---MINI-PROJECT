@@ -69,8 +69,7 @@ afterEach(() => {
 });
 
 describe('Phase V3-3 (Revised): Single Hero arrow, clean V3-2b scenes, and Gate zoom-to-login', () => {
-  it('renders only a single arrow tip (no duplicate flying arrow) and fires straight from the bow on auto-timer', async () => {
-    vi.useFakeTimers();
+  it('starts Rama in drawn-bow pose and switches to released pose with single arrow tip on bow trigger', async () => {
     setupDomStubs({ reducedMotion: false, width: 1440 });
 
     const { LandingPage } = await import('../src/landing/LandingPage');
@@ -84,31 +83,31 @@ describe('Phase V3-3 (Revised): Single Hero arrow, clean V3-2b scenes, and Gate 
     expect(bowBtn).not.toBeNull();
 
     const ramaImg = () => container.querySelector('[data-prop="rama-ready"]') as HTMLImageElement;
-    expect(ramaImg().getAttribute('src')).toBe('/landing/art/rama-ready.webp');
-
-    await act(async () => {
-      vi.advanceTimersByTime(4850);
-    });
     expect(ramaImg().getAttribute('src')).toBe('/landing/art/rama-draw.webp');
+    expect(ramaImg().getAttribute('data-rama-pose')).toBe('draw');
 
     await act(async () => {
-      vi.advanceTimersByTime(320);
+      fireEvent.keyDown(bowBtn, { key: 'Enter' });
     });
     expect(ramaImg().getAttribute('src')).toBe('/landing/art/rama-ready.webp');
+    expect(ramaImg().getAttribute('data-rama-pose')).toBe('ready');
     expect(container.querySelector('[data-hero-bow-trigger="true"]')).toBeNull();
   });
 
-  it('shoots immediately when visitor scrolls before shooting', async () => {
+  it('switches Rama from drawn-bow to released pose and shoots immediately when visitor scrolls', async () => {
     setupDomStubs({ reducedMotion: false, width: 1440 });
     const { LandingPage } = await import('../src/landing/LandingPage');
     const { container } = render(<LandingPage />);
 
+    const ramaImg = () => container.querySelector('[data-prop="rama-ready"]') as HTMLImageElement;
+    expect(ramaImg().getAttribute('src')).toBe('/landing/art/rama-draw.webp');
     expect(container.querySelector('[data-hero-bow-trigger="true"]')).not.toBeNull();
 
     await act(async () => {
       fireEvent.wheel(window, { deltaY: 120 });
     });
 
+    expect(ramaImg().getAttribute('src')).toBe('/landing/art/rama-ready.webp');
     expect(container.querySelector('[data-hero-bow-trigger="true"]')).toBeNull();
   });
 
@@ -155,6 +154,11 @@ describe('Phase V3-3 (Revised): Single Hero arrow, clean V3-2b scenes, and Gate 
     expect(
       loginOverlay.querySelector('[data-gate-login-align="true"]')?.className,
     ).toContain('md:justify-end');
+    const scrollWrap = loginOverlay.querySelector('[data-gate-login-scroll="true"]') as HTMLElement;
+    expect(scrollWrap).not.toBeNull();
+    expect(scrollWrap.hasAttribute('data-lenis-prevent')).toBe(false);
+    expect(scrollWrap.className).toContain('overflow-y-auto');
+    expect(scrollWrap.className).toContain('mt-16');
   });
 
   it('under reduced motion, shows open Gate doors and login screen immediately', async () => {
@@ -230,6 +234,42 @@ describe('Phase V3-3 (Revised): Single Hero arrow, clean V3-2b scenes, and Gate 
     // Arrow reaching Stop 4 completes the bloom
     expect(computeLotusBloomProgress(stop4, stop4, totalLength)).toBe(1);
     expect(computeLotusBloomProgress(0.92, stop4, totalLength)).toBe(1);
+  });
+
+  it('bends the arrow shaft along a curved SVG path and orients head and tail to curve tangents', async () => {
+    const { computeCurvedArrowGeometry } = await import(
+      '../src/landing/components/ArrowsPathOverlay'
+    );
+    const radius = 100;
+    const totalLength = (Math.PI / 2) * radius;
+    const quarterCircle = {
+      getPointAtLength: (s: number) => {
+        const theta = Math.max(0, Math.min(totalLength, s)) / radius;
+        return {
+          x: Math.sin(theta) * radius,
+          y: radius - Math.cos(theta) * radius,
+        };
+      },
+    };
+
+    const pose = computeCurvedArrowGeometry(quarterCircle, totalLength, totalLength, 90, {
+      x: 0,
+      y: 0,
+      angle: 0,
+    });
+    const coords = pose.shaftD
+      .split(/[ML]\s*/)
+      .filter(Boolean)
+      .map((pair) => pair.trim().split(/\s+/).map(Number));
+    expect(coords.length).toBe(9);
+    // Midpoint should curve upward relative to straight chord between tail and shaft front
+    const start = coords[0];
+    const mid = coords[4];
+    const end = coords[8];
+    const chordY = (start[1] + end[1]) / 2;
+    expect(mid[1]).toBeLessThan(chordY);
+    expect(pose.headTransform).toContain('translate(100.0, 100.0)');
+    expect(pose.tailTransform).not.toBe(pose.headTransform);
   });
 
   it('clicking "Join as alumni" opens Alumni registration directly', async () => {

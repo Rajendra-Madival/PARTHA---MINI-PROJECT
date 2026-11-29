@@ -53,6 +53,25 @@ export function initScrollEngine(reducedMotion: boolean): () => void {
     smoothWheel: true,
     wheelMultiplier: 1,
     touchMultiplier: 1.4,
+    virtualScroll: ({ deltaY, event }) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return true;
+      const scrollHost = target.closest<HTMLElement>('[data-gate-login-scroll="true"]');
+      if (!scrollHost) return true;
+
+      const maxScroll = scrollHost.scrollHeight - scrollHost.clientHeight;
+      if (maxScroll <= 1) return true;
+
+      // Scroll the Gate auth panel while it has room in the scroll direction;
+      // once at top (or bottom), let Lenis scroll back out of the Gate.
+      if (deltaY > 0 && scrollHost.scrollTop < maxScroll - 1) {
+        return false;
+      }
+      if (deltaY < 0 && scrollHost.scrollTop > 1) {
+        return false;
+      }
+      return true;
+    },
   });
 
   activeLenis = lenis;

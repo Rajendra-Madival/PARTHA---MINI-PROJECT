@@ -24,6 +24,7 @@ interface PathGeometry {
   width: number;
   height: number;
   isMobile: boolean;
+  arrowLength: number;
   lightBands: LightBandRect[];
   launchPt: { x: number; y: number } | null;
   stopDocYs: number[];
@@ -162,6 +163,85 @@ export function computeLotusBloomProgress(
   return Math.min(1, Math.max(0, (progress - start) / (end - start)));
 }
 
+export interface CurvedArrowPose {
+  shaftD: string;
+  headTransform: string;
+  tailTransform: string;
+}
+
+/**
+ * Samples points along the SVG path behind `drawnDist` so the arrow shaft bends smoothly
+ * around curves while keeping its arrowhead at `drawnDist` and its nock at Rama's hand.
+ */
+export function computeCurvedArrowGeometry(
+  pathEl: { getPointAtLength: (distance: number) => { x: number; y: number } } | null,
+  totalLength: number,
+  drawnDist: number,
+  arrowLength: number,
+  fallback: { x: number; y: number; angle: number },
+): CurvedArrowPose {
+  const shaftBackDist = Math.max(24, arrowLength - 4);
+  const shaftFrontDist = 14;
+
+  if (!pathEl || totalLength <= 0 || typeof pathEl.getPointAtLength !== 'function') {
+    const rad = (fallback.angle * Math.PI) / 180;
+    const ux = Math.cos(rad);
+    const uy = Math.sin(rad);
+    const tailX = fallback.x - ux * shaftBackDist;
+    const tailY = fallback.y - uy * shaftBackDist;
+    const baseX = fallback.x - ux * shaftFrontDist;
+    const baseY = fallback.y - uy * shaftFrontDist;
+    return {
+      shaftD: `M ${tailX.toFixed(1)} ${tailY.toFixed(1)} L ${baseX.toFixed(1)} ${baseY.toFixed(1)}`,
+      headTransform: `translate(${fallback.x.toFixed(1)}, ${fallback.y.toFixed(1)}) rotate(${fallback.angle.toFixed(2)})`,
+      tailTransform: `translate(${tailX.toFixed(1)}, ${tailY.toFixed(1)}) rotate(${fallback.angle.toFixed(2)})`,
+    };
+  }
+
+  const headDist = Math.min(totalLength, Math.max(0, drawnDist));
+  const p0 = pathEl.getPointAtLength(0);
+  const pAhead = pathEl.getPointAtLength(Math.min(totalLength, 4));
+  const leadLen = Math.hypot(pAhead.x - p0.x, pAhead.y - p0.y) || 1;
+  const ux0 = (pAhead.x - p0.x) / leadLen;
+  const uy0 = (pAhead.y - p0.y) / leadLen;
+
+  const sampleAt = (s: number) => {
+    if (s >= 0) {
+      return pathEl.getPointAtLength(Math.min(totalLength, s));
+    }
+    return {
+      x: p0.x + ux0 * s,
+      y: p0.y + uy0 * s,
+    };
+  };
+
+  const tipPt = sampleAt(headDist);
+  const headBasePt = sampleAt(headDist - shaftFrontDist);
+  const headDeg = (Math.atan2(tipPt.y - headBasePt.y, tipPt.x - headBasePt.x) * 180) / Math.PI;
+
+  const samples = 8;
+  const sBack = headDist - shaftBackDist;
+  const sFront = headDist - shaftFrontDist;
+  const pts: Array<{ x: number; y: number }> = [];
+  for (let i = 0; i <= samples; i += 1) {
+    const s = sBack + ((sFront - sBack) * i) / samples;
+    pts.push(sampleAt(s));
+  }
+
+  const shaftD = pts
+    .map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`)
+    .join(' ');
+  const tailPt = pts[0];
+  const tailNext = pts[1] ?? headBasePt;
+  const tailDeg = (Math.atan2(tailNext.y - tailPt.y, tailNext.x - tailPt.x) * 180) / Math.PI;
+
+  return {
+    shaftD,
+    headTransform: `translate(${tipPt.x.toFixed(1)}, ${tipPt.y.toFixed(1)}) rotate(${headDeg.toFixed(2)})`,
+    tailTransform: `translate(${tailPt.x.toFixed(1)}, ${tailPt.y.toFixed(1)}) rotate(${tailDeg.toFixed(2)})`,
+  };
+}
+
 export function ArrowsPathOverlay({
   containerRef,
   reducedMotion,
@@ -172,7 +252,11 @@ export function ArrowsPathOverlay({
 }: ArrowsPathOverlayProps) {
   const pathRef = useRef<SVGPathElement | null>(null);
   const brownEdgeRef = useRef<SVGPathElement | null>(null);
-  const tipRef = useRef<HTMLDivElement | null>(null);
+  const tipRef = useRef<SVGGElement | null>(null);
+  const arrowShaftEdgeRef = useRef<SVGPathElement | null>(null);
+  const arrowShaftGoldRef = useRef<SVGPathElement | null>(null);
+  const arrowTailRef = useRef<SVGPathElement | null>(null);
+  const arrowHeadRef = useRef<SVGPathElement | null>(null);
   const glowId = useId();
   const lightClipId = useId();
 
@@ -181,6 +265,7 @@ export function ArrowsPathOverlay({
     width: 1440,
     height: 4000,
     isMobile: false,
+    arrowLength: 56,
     lightBands: [],
     launchPt: null,
     stopDocYs: [1080, 1800, 2490, 3060, 3400],
@@ -191,6 +276,7 @@ export function ArrowsPathOverlay({
 
   const metricsRef = useRef<{
     totalLength: number;
+    arrowLength: number;
     thresholds: number[];
     stopScrollYs: number[];
     launchProgress: number;
@@ -200,6 +286,7 @@ export function ArrowsPathOverlay({
     reducedMotion: boolean;
   }>({
     totalLength: 0,
+    arrowLength: 56,
     thresholds: [0.28, 0.48, 0.68, 0.85, 1],
     stopScrollYs: [700, 1420, 2110, 2680, 3100],
     launchProgress: 0.1,
@@ -264,6 +351,7 @@ export function ArrowsPathOverlay({
     const tipEl = tipRef.current;
     const {
       totalLength,
+      arrowLength,
       thresholds,
       stopScrollYs,
       launchProgress,
@@ -284,11 +372,24 @@ export function ArrowsPathOverlay({
       }
     };
 
+    const renderArrow = (drawnDist: number) => {
+      const pose = computeCurvedArrowGeometry(pathEl, totalLength, drawnDist, arrowLength, {
+        x: endX,
+        y: endY,
+        angle: endAngle,
+      });
+      arrowShaftEdgeRef.current?.setAttribute('d', pose.shaftD);
+      arrowShaftGoldRef.current?.setAttribute('d', pose.shaftD);
+      arrowHeadRef.current?.setAttribute('transform', pose.headTransform);
+      arrowTailRef.current?.setAttribute('transform', pose.tailTransform);
+      if (tipEl) {
+        tipEl.setAttribute('opacity', '1');
+      }
+    };
+
     if (isReduced) {
       applyDash(0);
-      if (tipEl) {
-        gsap.set(tipEl, { x: endX, y: endY, rotation: endAngle, opacity: 1 });
-      }
+      renderArrow(totalLength);
       updateLitStops(1, thresholds, launchProgress, true);
       onLotusBloomChangeRef.current?.(1);
       return;
@@ -321,20 +422,7 @@ export function ArrowsPathOverlay({
 
     const drawn = totalLength * effective;
     applyDash(Math.max(0, totalLength - drawn));
-
-    if (tipEl && totalLength > 0 && typeof pathEl.getPointAtLength === 'function') {
-      if (drawn <= 2) {
-        const pt = pathEl.getPointAtLength(0);
-        const nextPt = pathEl.getPointAtLength(Math.min(totalLength, 4));
-        const angle = (Math.atan2(nextPt.y - pt.y, nextPt.x - pt.x) * 180) / Math.PI;
-        gsap.set(tipEl, { x: pt.x, y: pt.y, rotation: angle, opacity: 1 });
-      } else {
-        const pt = pathEl.getPointAtLength(drawn);
-        const prevPt = pathEl.getPointAtLength(Math.max(0, drawn - 3));
-        const angle = (Math.atan2(pt.y - prevPt.y, pt.x - prevPt.x) * 180) / Math.PI;
-        gsap.set(tipEl, { x: pt.x, y: pt.y, rotation: angle, opacity: 1 });
-      }
-    }
+    renderArrow(drawn);
 
     updateLitStops(effective, thresholds, launchProgress, false);
     onLotusBloomChangeRef.current?.(
@@ -363,8 +451,25 @@ export function ArrowsPathOverlay({
       };
     };
 
-    const originPt = toPoint(originEl);
+    const ramaEl = container.querySelector<HTMLImageElement>('[data-prop="rama-ready"]');
+    const ramaRect = ramaEl?.getBoundingClientRect();
+    const hasRamaRect = Boolean(ramaRect && ramaRect.width > 0 && ramaRect.height > 0);
+
+    const originPt =
+      hasRamaRect && ramaRect
+        ? {
+            x: ramaRect.left + ramaRect.width * 1.06 - cRect.left,
+            y: ramaRect.top + ramaRect.height * 0.308 - cRect.top,
+          }
+        : toPoint(originEl);
+
     const stopPts = stopEls.map(toPoint);
+
+    const measuredArrowLen =
+      hasRamaRect && ramaRect
+        ? Math.round(originPt.x - (ramaRect.left + ramaRect.width * 0.398 - cRect.left)) + 4
+        : 56;
+    const arrowLength = Math.min(136, Math.max(52, measuredArrowLen));
 
     const launchPt = isMobile
       ? {
@@ -395,6 +500,7 @@ export function ArrowsPathOverlay({
       width,
       height,
       isMobile,
+      arrowLength,
       lightBands,
       launchPt,
       stopDocYs: stopPts.map((pt) => pt.y),
@@ -452,6 +558,7 @@ export function ArrowsPathOverlay({
 
     metricsRef.current = {
       totalLength,
+      arrowLength: geometry.arrowLength,
       thresholds,
       stopScrollYs,
       launchProgress,
@@ -466,6 +573,7 @@ export function ArrowsPathOverlay({
     container.dataset.scrolltriggerCount = String(ScrollTrigger.getAll().length);
   }, [
     containerRef,
+    geometry.arrowLength,
     geometry.d,
     geometry.endX,
     geometry.endY,
@@ -514,12 +622,30 @@ export function ArrowsPathOverlay({
     if (!container) return;
 
     recomputePath();
+    const rafId = window.requestAnimationFrame(() => {
+      recomputePath();
+    });
+
+    const ramaImg = container.querySelector<HTMLImageElement>('[data-prop="rama-ready"]');
+    const onRamaLoad = () => recomputePath();
+    if (ramaImg && !ramaImg.complete) {
+      ramaImg.addEventListener('load', onRamaLoad, { once: true });
+    }
 
     let resizeTimer = 0;
     const onResize = () => {
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {
         recomputePath();
+    const rafId = window.requestAnimationFrame(() => {
+      recomputePath();
+    });
+
+    const ramaImg = container.querySelector<HTMLImageElement>('[data-prop="rama-ready"]');
+    const onRamaLoad = () => recomputePath();
+    if (ramaImg && !ramaImg.complete) {
+      ramaImg.addEventListener('load', onRamaLoad, { once: true });
+    }
       }, 150);
     };
 
@@ -536,6 +662,8 @@ export function ArrowsPathOverlay({
 
     if (reducedMotion) {
       return () => {
+        window.cancelAnimationFrame(rafId);
+        ramaImg?.removeEventListener('load', onRamaLoad);
         window.clearTimeout(resizeTimer);
         window.removeEventListener('resize', onResize);
         window.removeEventListener('orientationchange', onResize);
@@ -565,6 +693,8 @@ export function ArrowsPathOverlay({
     }, container);
 
     return () => {
+      window.cancelAnimationFrame(rafId);
+      ramaImg?.removeEventListener('load', onRamaLoad);
       window.clearTimeout(resizeTimer);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('orientationchange', onResize);
@@ -590,7 +720,7 @@ export function ArrowsPathOverlay({
         viewBox={`0 0 ${geometry.width} ${geometry.height}`}
         preserveAspectRatio="xMinYMin meet"
         style={{ width: `${geometry.width}px`, height: `${geometry.height}px` }}
-        className="block"
+        className="block overflow-visible"
       >
         <defs>
           <filter id={glowId} x="-15%" y="-15%" width="130%" height="130%">
@@ -646,48 +776,50 @@ export function ArrowsPathOverlay({
             />
           </>
         )}
-      </svg>
 
-      {/* Single unified glowing golden arrow riding the path */}
-      <div
-        ref={tipRef}
-        data-arrow-tip="true"
-        className="pointer-events-none absolute left-0 top-0 -ml-[56px] -mt-[14px] w-[56px] h-[28px]"
-        style={{
-          transformOrigin: '100% 50%',
-          filter: 'drop-shadow(0 0 8px rgba(244, 162, 27, 0.78))',
-        }}
-      >
-        <svg viewBox="0 0 56 28" className="w-full h-full overflow-visible" fill="none">
+        {/* Single unified glowing golden arrow bending along the path */}
+        <g
+          ref={tipRef}
+          data-arrow-tip="true"
+          opacity={0}
+          style={{ filter: 'drop-shadow(0 0 8px rgba(244, 162, 27, 0.78))' }}
+        >
           <path
-            d="M4 14H41"
+            ref={arrowShaftEdgeRef}
+            fill="none"
             stroke="#3B1D0A"
             strokeWidth="6.5"
             strokeLinecap="round"
+            strokeLinejoin="round"
             strokeOpacity="0.6"
           />
           <path
-            d="M4 14H41"
+            ref={arrowShaftGoldRef}
+            fill="none"
             stroke="#F4A21B"
             strokeWidth="3.5"
             strokeLinecap="round"
+            strokeLinejoin="round"
           />
           <path
-            d="M3 10L10 14L3 18"
+            ref={arrowTailRef}
+            d="M -2 -4 L 5 0 L -2 4"
+            fill="none"
             stroke="#F4A21B"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           <path
-            d="M35 5.5L55 14L35 22.5L40.5 14Z"
+            ref={arrowHeadRef}
+            d="M -20 -8.5 L 0 0 L -20 8.5 L -14 0 Z"
             fill="#F4A21B"
             stroke="#3B1D0A"
             strokeWidth="1.5"
             strokeLinejoin="round"
           />
-        </svg>
-      </div>
+        </g>
+      </svg>
     </div>
   );
 }

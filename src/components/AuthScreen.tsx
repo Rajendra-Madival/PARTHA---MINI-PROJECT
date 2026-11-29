@@ -8,7 +8,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { parthaApi } from '../services/api';
 import { DomainSelect } from './DomainSelect';
 import { SkillPicker } from './SkillPicker';
@@ -65,6 +65,7 @@ export function AuthScreen({
   modeNonce = 0,
 }: AuthScreenProps) {
   const prefersReducedMotion = useReducedMotion();
+  const embeddedWrapperRef = useRef<HTMLDivElement | null>(null);
   const [role, setRole] = useState<UserRole>(initialRole);
   const [mode, setMode] = useState<'login' | 'register' | 'forgot'>(initialMode);
 
@@ -72,6 +73,16 @@ export function AuthScreen({
     setMode(initialMode);
     setRole(initialRole);
   }, [initialMode, initialRole, modeNonce]);
+
+  useEffect(() => {
+    if (!embedded) return;
+    const scrollHost = embeddedWrapperRef.current?.closest<HTMLElement>(
+      '[data-gate-login-scroll="true"]',
+    );
+    if (scrollHost) {
+      scrollHost.scrollTop = 0;
+    }
+  }, [embedded, mode, role]);
   const [slideDirection, setSlideDirection] = useState<1 | -1>(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -334,12 +345,14 @@ export function AuthScreen({
           ? 'Admin Setup'
           : 'Admin Sign In';
 
+  const cardPadding = embedded && isRegisterView ? 'p-4 sm:p-5' : 'p-6 sm:p-7';
+
   const authCardContent = (
     <motion.div
       initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: EASE_EDITORIAL }}
-      className={`pointer-events-auto relative z-10 w-full ${cardWidth} space-y-4 transition-[max-width] duration-300 ease-out`}
+      className={`pointer-events-auto relative z-10 w-full ${cardWidth} ${embedded && isRegisterView ? 'space-y-2.5' : 'space-y-4'} transition-[max-width] duration-300 ease-out`}
     >
         {/* Prominent Institutional Signature */}
         <div className="flex items-center justify-center gap-4 px-2">
@@ -378,7 +391,7 @@ export function AuthScreen({
           </div>
         )}
 
-        <div className="rounded-2xl border border-[#E5DFD0] bg-[#FFFEFA]/95 p-6 shadow-[0_20px_50px_-24px_rgba(24,34,29,0.16)] backdrop-blur-md sm:p-7">
+        <div className={`rounded-2xl border border-[#E5DFD0] bg-[#FFFEFA]/95 ${cardPadding} shadow-[0_20px_50px_-24px_rgba(24,34,29,0.16)] backdrop-blur-md`}>
           {/* Tactile Animated Role Switcher */}
           <div
             role="tablist"
@@ -1232,7 +1245,14 @@ export function AuthScreen({
   );
 
   if (embedded) {
-    return <div className="partha-auth-embedded">{authCardContent}</div>;
+    return (
+      <div
+        ref={embeddedWrapperRef}
+        className="partha-auth-embedded w-full flex justify-center md:justify-end"
+      >
+        {authCardContent}
+      </div>
+    );
   }
 
   return (
