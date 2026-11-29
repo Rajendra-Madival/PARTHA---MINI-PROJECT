@@ -145,13 +145,13 @@ export function StudentDiscoveryView({
           <div>
             <h1 className="font-display text-2xl font-bold tracking-tight text-[#18221D]">
               {role === 'student'
-                ? 'Find KLS VDIT Alumni'
-                : 'Verified Alumni Directory'}
+                ? 'Find KLS VDIT Alumini'
+                : 'Verified Alumini Directory'}
             </h1>
             <p className="mt-1 text-sm text-stone-600">
               {role === 'student'
-                ? '                Browse verified alumni matched to your skills. Save alumni or send a mentorship request to unlock contact details.'
-                : 'All verified KLS VDIT alumni currently visible to students.'}
+                ? '                Browse verified alumini matched to your skills. Save alumini or send a mentorship request to unlock contact details.'
+                : 'All verified KLS VDIT alumini currently visible to students.'}
             </p>
           </div>
 
@@ -254,7 +254,7 @@ export function StudentDiscoveryView({
               value={searchDraft}
               onChange={(e) => setSearchDraft(e.target.value)}
               placeholder="Search by mentor name, skill, company, or guide..."
-              aria-label="Search alumni"
+              aria-label="Search alumini"
               className="w-full rounded-lg border border-[#E5DFD0] bg-[#FAF7F0] py-2 pl-10 pr-4 text-sm text-[#18221D] placeholder:text-stone-400 focus:border-emerald-700 focus:bg-white focus:outline-none"
             />
           </div>
@@ -424,11 +424,11 @@ export function StudentDiscoveryView({
           <h3 className="font-display text-base font-semibold text-[#18221D]">
             {hasActiveFilters
               ? 'No mentors match those filters'
-              : 'No verified alumni in the directory yet'}
+              : 'No verified alumini in the directory yet'}
           </h3>
           <p className="mt-1 text-sm text-stone-500 max-w-md mx-auto">
             {hasActiveFilters
-              ? 'Clear a filter to see all verified KLS VDIT alumni.'
+              ? 'Clear a filter to see all verified KLS VDIT alumini.'
               : 'As soon as KLS VDIT seniors register and get verified, or Placement Admin imports replies from the WhatsApp Senior Google Form, verified mentors will appear here.'}
           </p>
           {hasActiveFilters && (
@@ -440,7 +440,7 @@ export function StudentDiscoveryView({
               }}
               className="mt-4 rounded-lg bg-emerald-800 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-900 cursor-pointer"
             >
-              Show All Alumni
+              Show All Alumini
             </button>
           )}
         </div>

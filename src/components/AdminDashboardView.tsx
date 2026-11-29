@@ -185,13 +185,13 @@ export function AdminDashboardView({
       <section className="rounded-xl border border-[#E5DFD0] bg-[#FFFEFA] px-6 py-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs font-medium text-emerald-800">
-            KLS VDIT Placement &amp; Alumni Cell Administration
+            KLS VDIT Placement &amp; Alumini Cell Administration
           </p>
           <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#18221D]">
             Admin Verification &amp; Engagement Dashboard
           </h1>
           <p className="mt-1 text-sm text-stone-600">
-            Verify alumni academic records before they appear in Student Smart Discovery, and collect senior profiles via Google Forms on WhatsApp.
+            Verify alumini academic records before they appear in Student Smart Discovery, and collect senior profiles via Google Forms on WhatsApp.
           </p>
         </div>
 
@@ -228,7 +228,7 @@ export function AdminDashboardView({
           >
             <div className="rounded-xl border border-[#E5DFD0] bg-[#FFFEFA] p-5">
               <div className="flex items-center justify-between text-xs font-medium text-stone-500">
-                <span>Total Verified Alumni</span>
+                <span>Total Verified Alumini</span>
                 <ShieldCheck className="h-4 w-4 text-emerald-800" aria-hidden="true" />
               </div>
               <p className="mt-2 font-mono text-2xl font-semibold text-[#18221D] tabular-nums">
@@ -272,7 +272,7 @@ export function AdminDashboardView({
               </div>
               {topDomains.length === 0 ? (
                 <p className="mt-2 text-xs text-stone-500">
-                  No student or alumni domains yet
+                  No student or alumini domains yet
                 </p>
               ) : (
                 <ul className="mt-2 space-y-1 text-xs">
@@ -305,7 +305,7 @@ export function AdminDashboardView({
                     aria-hidden="true"
                   />
                   <h2 className="font-display text-sm font-semibold text-[#18221D]">
-                    Domain Distribution (Students, Alumni &amp; Prep Guides)
+                    Domain Distribution (Students, Alumini &amp; Prep Guides)
                   </h2>
                 </div>
                 <span className="text-[11px] text-stone-500">
@@ -315,7 +315,7 @@ export function AdminDashboardView({
 
               {topDomains.length === 0 ? (
                 <p className="py-6 text-center text-xs text-stone-500">
-                  Verify alumni profiles or import Google Form replies to view domain breakdown.
+                  Verify alumini profiles or import Google Form replies to view domain breakdown.
                 </p>
               ) : (
                 <div className="space-y-3">
@@ -333,7 +333,7 @@ export function AdminDashboardView({
                             {d.domain}
                           </span>
                           <span className="font-mono text-stone-600 tabular-nums">
-                            {d.studentCount} students · {d.alumniCount} alumni · {d.guideCount} guides
+                            {d.studentCount} students · {d.alumniCount} alumini · {d.guideCount} guides
                           </span>
                         </div>
                         <div className="h-2 w-full overflow-hidden rounded-full bg-[#F3EFE4]">
@@ -403,7 +403,7 @@ export function AdminDashboardView({
 
               <div className="border-t border-[#EEE9DC] pt-3.5 space-y-2">
                 <h3 className="text-xs font-semibold text-[#18221D]">
-                  Verified Alumni by Branch
+                  Verified Alumini by Branch
                 </h3>
                 <div className="space-y-2">
                   {branchBreakdown.map((b) => {
@@ -438,10 +438,10 @@ export function AdminDashboardView({
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-base font-semibold text-[#18221D]">
-            Alumni Verification Queue ({pendingQueue.length})
+            Alumini Verification Queue ({pendingQueue.length})
           </h2>
           <span className="text-xs text-stone-500">
-            Only verified alumni appear in the Alumni Directory
+            Only verified alumini appear in the Alumini Directory
           </span>
         </div>
 
@@ -451,7 +451,7 @@ export function AdminDashboardView({
               Verification queue is clear
             </h3>
             <p className="mt-1 text-xs text-stone-500">
-              All submitted KLS VDIT alumni profiles have been reviewed.
+              All submitted KLS VDIT alumini profiles have been reviewed.
             </p>
           </div>
         ) : (
@@ -555,13 +555,13 @@ export function AdminDashboardView({
 
       <section className="space-y-3">
         <h2 className="font-display text-base font-semibold text-[#18221D]">
-          Rejected Alumni Accounts ({rejectedList.length})
+            Rejected Alumini Accounts ({rejectedList.length})
         </h2>
         <div className="overflow-x-auto rounded-xl border border-[#E5DFD0] bg-[#FFFEFA]">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-[#E5DFD0] bg-[#F3EFE4] text-stone-700">
               <tr>
-                <th className="px-4 py-3 font-semibold">Alumnus</th>
+                <th className="px-4 py-3 font-semibold">Alumini</th>
                 <th className="px-4 py-3 font-semibold">Role &amp; Company</th>
                 <th className="px-4 py-3 font-semibold">Account</th>
               </tr>
@@ -595,7 +595,7 @@ export function AdminDashboardView({
               {rejectedList.length === 0 && (
                 <tr>
                   <td colSpan={3} className="px-4 py-6 text-center text-stone-500">
-                    No rejected alumni accounts.
+                    No rejected alumini accounts.
                   </td>
                 </tr>
               )}
@@ -607,7 +607,7 @@ export function AdminDashboardView({
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-base font-semibold text-[#18221D]">
-            Verified Alumni Registry ({verifiedList.length})
+            Verified Alumini Registry ({verifiedList.length})
           </h2>
           <button
             type="button"
@@ -623,7 +623,7 @@ export function AdminDashboardView({
           <table className="w-full text-left text-xs">
             <thead className="border-b border-[#E5DFD0] bg-[#F3EFE4] text-stone-700">
               <tr>
-                <th className="px-4 py-3 font-semibold">Alumnus</th>
+                <th className="px-4 py-3 font-semibold">Alumini</th>
                 <th className="px-4 py-3 font-semibold">Role &amp; Company</th>
                 <th className="px-4 py-3 font-semibold">Batch &amp; USN</th>
                 <th className="px-4 py-3 font-semibold">Domain</th>
@@ -639,7 +639,7 @@ export function AdminDashboardView({
                     colSpan={7}
                     className="px-4 py-8 text-center text-xs text-stone-500"
                   >
-                    No verified alumni yet. Approve profiles above or import responses from your Senior Intake Google Form.
+                    No verified alumini yet. Approve profiles above or import responses from your Senior Intake Google Form.
                   </td>
                 </tr>
               ) : (
@@ -816,7 +816,7 @@ export function AdminDashboardView({
             <thead className="border-b border-[#E5DFD0] bg-[#F3EFE4] text-stone-700">
               <tr>
                 <th className="px-4 py-3 font-semibold">Student</th>
-                <th className="px-4 py-3 font-semibold">Alumni</th>
+                <th className="px-4 py-3 font-semibold">Alumini</th>
                 <th className="px-4 py-3 font-semibold">Goal</th>
                 <th className="px-4 py-3 font-semibold">Status</th>
                 <th className="px-4 py-3 font-semibold">Date</th>

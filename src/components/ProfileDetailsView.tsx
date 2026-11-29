@@ -148,7 +148,7 @@ export function ProfileDetailsView({
   // Admin form state
   const [admName, setAdmName] = useState(user.name);
   const [admSubtitle, setAdmSubtitle] = useState(
-    user.subtitle || 'Placement & Alumni Cell · KLS VDIT',
+    user.subtitle || 'Placement & Alumini Cell · KLS VDIT',
   );
   const [admBranch, setAdmBranch] = useState<BranchCode>(
     user.branch ?? studentProfile.branch ?? 'CSE',
@@ -197,7 +197,7 @@ export function ProfileDetailsView({
 
   useEffect(() => {
     setAdmName(user.name);
-    setAdmSubtitle(user.subtitle || 'Placement & Alumni Cell · KLS VDIT');
+    setAdmSubtitle(user.subtitle || 'Placement & Alumini Cell · KLS VDIT');
     setAdmBranch(user.branch ?? studentProfile.branch ?? 'CSE');
   }, [user.name, user.subtitle, user.branch, studentProfile.branch]);
 
@@ -273,7 +273,7 @@ export function ProfileDetailsView({
       markSaved();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : 'Unable to save alumni details.',
+        err instanceof Error ? err.message : 'Unable to save alumini details.',
       );
     } finally {
       setSaving(false);
@@ -331,7 +331,7 @@ export function ProfileDetailsView({
     user.role === 'student'
       ? 'Student Profile & Learning Goals'
       : user.role === 'alumni'
-        ? 'Alumni Profile & Private Contact'
+        ? 'Alumini Profile & Private Contact'
         : 'Placement Cell Admin Details';
 
   return (
@@ -350,10 +350,10 @@ export function ProfileDetailsView({
             </h1>
             <p className="mt-1 text-sm text-stone-600">
               {user.role === 'student'
-                ? 'Keep your USN, semester, resume link, and target skills updated so PARTHA ranks the best alumni mentors for you.'
+                ? 'Keep your USN, semester, resume link, and target skills updated so PARTHA ranks the best alumini mentors for you.'
                 : user.role === 'alumni'
                   ? 'Update your company, skills, and mentoring bio. Your email, phone, and LinkedIn stay private until you accept a student request.'
-                  : 'Update your Placement & Alumni Cell display name and department information.'}
+                  : 'Update your Placement & Alumini Cell display name and department information.'}
             </p>
           </div>
         </div>
@@ -372,7 +372,7 @@ export function ProfileDetailsView({
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
             )}
             {alumniProfile.verificationStatus === 'verified'
-              ? 'Verified Alumni'
+              ? 'Verified Alumini'
               : 'Pending Verification'}
           </span>
         )}
@@ -741,14 +741,14 @@ export function ProfileDetailsView({
           <ProfileAvatarEditor
             displayName={aluName || user.name}
             avatarUrl={aluAvatarUrl}
-            roleLabel="Alumni"
+            roleLabel="Alumini"
             onSaveAvatar={handleSaveAlumniAvatar}
           />
 
           <form onSubmit={handleAlumniSubmit} className="space-y-5">
           <div className="rounded-xl border border-[#E5DFD0] bg-[#FFFEFA] p-6 space-y-4">
             <h2 className="font-display text-base font-semibold text-[#18221D]">
-              Public Alumni Profile
+              Public Alumini Profile
             </h2>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -983,7 +983,7 @@ export function ProfileDetailsView({
                 className="inline-flex items-center gap-2 rounded-lg bg-emerald-800 px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-900 disabled:opacity-60 cursor-pointer"
               >
                 <Save className="h-3.5 w-3.5" aria-hidden="true" />
-                {saving ? 'Saving...' : 'Save Alumni Details'}
+                {saving ? 'Saving...' : 'Save Alumini Details'}
               </button>
             </div>
           </div>
@@ -1034,7 +1034,7 @@ export function ProfileDetailsView({
                 required
                 value={admSubtitle}
                 onChange={(e) => setAdmSubtitle(e.target.value)}
-                placeholder="Placement & Alumni Cell · KLS VDIT"
+                placeholder="Placement & Alumini Cell · KLS VDIT"
                 className="w-full rounded-lg border border-[#E5DFD0] bg-white px-3.5 py-2 text-sm focus:border-emerald-700 focus:outline-none"
               />
             </div>

@@ -193,6 +193,17 @@ export const parthaApi = {
     return res.user;
   },
 
+  async changePassword(payload: {
+    currentPassword: string;
+    newPassword: string;
+  }): Promise<AuthUser> {
+    const res = await requestJson<{ user: AuthUser }>('/api/auth/change-password', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    return res.user;
+  },
+
   logout(): void {
     setAuthToken(null);
   },

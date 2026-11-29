@@ -48,7 +48,7 @@ const ROLE_TABS: Array<{
   icon: typeof GraduationCap;
 }> = [
   { id: 'student', label: 'Student', icon: GraduationCap },
-  { id: 'alumni', label: 'Alumni', icon: UserCheck },
+  { id: 'alumni', label: 'Alumini', icon: UserCheck },
   { id: 'admin', label: 'Admin', icon: ShieldCheck },
 ];
 
@@ -180,7 +180,7 @@ export function AuthScreen({
   const [password, setPassword] = useState('');
 
   // First-run Admin Claim state
-  const [claimName, setClaimName] = useState('Placement & Alumni Cell');
+  const [claimName, setClaimName] = useState('Placement & Alumini Cell');
   const [claimEmail, setClaimEmail] = useState('');
   const [claimBranch, setClaimBranch] = useState<BranchCode>('CSE');
   const [claimPassword, setClaimPassword] = useState('');
@@ -420,9 +420,9 @@ export function AuthScreen({
           : 'Reset Password'
       : role === 'alumni'
         ? mode === 'login'
-          ? 'Alumni Sign In'
+          ? 'Alumini Sign In'
           : mode === 'register'
-            ? 'Alumni Registration'
+            ? 'Alumini Registration'
             : 'Reset Password'
         : needsAdminClaim
           ? 'Admin Setup'
@@ -1261,7 +1261,7 @@ export function AuthScreen({
                 <div className="mt-auto flex items-center justify-between gap-2 border-t border-[#EEE9DC] pt-3 text-xs text-stone-500">
                   {role === 'admin' ? (
                     <>
-                      <span>KLS VDIT · Placement &amp; Alumni Cell</span>
+                      <span>KLS VDIT · Placement &amp; Alumini Cell</span>
                       <span className="font-medium text-stone-600">Authorized access</span>
                     </>
                   ) : mode === 'login' ? (

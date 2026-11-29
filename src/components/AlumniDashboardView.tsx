@@ -148,7 +148,7 @@ export function AlumniDashboardView({
                 ) : (
                   <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800">
                     <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                    Verified Alumni
+                    Verified Alumini
                   </span>
                 )}
               </div>
@@ -235,7 +235,7 @@ export function AlumniDashboardView({
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 text-xs text-amber-900">
           <p className="font-semibold">Awaiting Admin Verification</p>
           <p className="mt-1 text-amber-800">
-            Your KLS VDIT alumni registration is currently in the Admin Verification Queue. Once Placement Cell verifies your profile, students can discover you and send mentorship requests.
+            Your KLS VDIT alumini registration is currently in the Admin Verification Queue. Once Placement Cell verifies your profile, students can discover you and send mentorship requests.
           </p>
         </div>
       )}

@@ -373,6 +373,7 @@ class PostgresParthaStore {
         name: u.name,
         email: u.email,
         isActive: u.isActive,
+        mustChangePassword: u.mustChangePassword,
         subtitle: u.subtitle || `Sem ${studentProfile.semester} ${studentProfile.branch}`,
         branch: studentProfile.branch,
         avatarUrl: sp?.avatarUrl || undefined,
@@ -393,6 +394,7 @@ class PostgresParthaStore {
         name: u.name,
         email: u.email,
         isActive: u.isActive,
+        mustChangePassword: u.mustChangePassword,
         subtitle:
           a
             ? `${a.role}, ${a.company} · ${a.graduationYear} ${a.branch}`
@@ -409,6 +411,7 @@ class PostgresParthaStore {
       name: u.name,
       email: u.email,
       isActive: u.isActive,
+      mustChangePassword: u.mustChangePassword,
       subtitle: u.subtitle || 'Placement & Alumni Cell · KLS VDIT',
       branch: normalizeBranch(u.branch),
       isAdminAccount: true,
@@ -763,6 +766,199 @@ class PostgresParthaStore {
     const user = await this.getAuthUserById(id, 'alumni');
     if (!user) throw new StoreError(500, 'Unable to load new alumni account.');
     return { token: this.signToken(id, 'alumni'), user };
+  }
+
+  /**
+   * Account creation triggered by a Google Form submission (via Google Apps Script).
+   * The initial password is the applicant's USN and the user must change it on first login.
+   * Idempotent: if an account with the same email or USN already exists, it is left untouched.
+   */
+  async registerFromForm(input: {
+    role: 'student' | 'alumni';
+    name: string;
+    email: string;
+    usn: string;
+    branch?: BranchCode;
+    semester?: number;
+    graduationYear?: number;
+    phone?: string;
+  }): Promise<{
+    created: boolean;
+    role: 'student' | 'alumni';
+    identifier: string;
+    mustChangePassword: boolean;
+  }> {
+    await ensureDatabaseSchema();
+    const db = requireDb();
+
+    const email = normalizeEmail(input.email);
+    const name = clampText(input.name, 120);
+    const usn = clampText(input.usn, 40).toUpperCase();
+    const branch = normalizeBranch(input.branch);
+    const phone = normalizeIndianPhone(input.phone ?? '') ?? '';
+
+    if (!name || !email || !isValidEmail(email) || !usn) {
+      throw new StoreError(400, 'Name, valid email, and USN are required.');
+    }
+
+    // Initial password is the USN; the account must rotate it after first login.
+    const initialPassword = usn;
+
+    if (input.role === 'student') {
+      const existingEmail = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(and(eq(users.role, 'student'), eq(users.email, email)))
+        .limit(1);
+      const existingUsn = await db
+        .select({ userId: studentProfiles.userId })
+        .from(studentProfiles)
+        .where(sql`UPPER(${studentProfiles.usn}) = ${usn}`)
+        .limit(1);
+
+      if (existingEmail.length > 0 || existingUsn.length > 0) {
+        return { created: false, role: 'student', identifier: usn, mustChangePassword: false };
+      }
+
+      const semester = Math.min(8, Math.max(1, Math.round(Number(input.semester) || 6)));
+      const id = `stu-${crypto.randomUUID().slice(0, 12)}`;
+      const subtitle = `Sem ${semester} ${branch} · ${usn}`;
+
+      await db.transaction(async (tx) => {
+        await tx.insert(users).values({
+          id,
+          role: 'student',
+          email,
+          name,
+          subtitle,
+          branch,
+          passwordHash: hashPassword(initialPassword),
+          mustChangePassword: true,
+        });
+        await tx.insert(studentProfiles).values({
+          userId: id,
+          usn,
+          phone,
+          branch,
+          semester,
+          targetSkills: ['Python', 'Machine Learning'],
+          targetDomain: 'Machine Learning & AI',
+          mentorshipGoals: [],
+          customMentorshipGoal: '',
+          targetCompany: '',
+          resumeUrl: '',
+          resumeText: '',
+          githubUrl: '',
+          linkedinUrl: '',
+          leetcodeUrl: '',
+          lookingForInternship: true,
+          lookingForProjectHelp: true,
+        });
+      });
+
+      return { created: true, role: 'student', identifier: usn, mustChangePassword: true };
+    }
+
+    const existingUser = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.role, 'alumni'), eq(users.email, email)))
+      .limit(1);
+    const existingReg = await db
+      .select({ id: alumniProfiles.id })
+      .from(alumniProfiles)
+      .where(sql`UPPER(${alumniProfiles.regNumber}) = ${usn}`)
+      .limit(1);
+
+    if (existingUser.length > 0 || existingReg.length > 0) {
+      return { created: false, role: 'alumni', identifier: usn, mustChangePassword: false };
+    }
+
+    const gradYear = Math.min(
+      2035,
+      Math.max(1995, Math.round(Number(input.graduationYear) || 2022)),
+    );
+    const id = `alu-${crypto.randomUUID().slice(0, 12)}`;
+    const subtitle = `Alumni · ${gradYear} ${branch}`;
+
+    await db.transaction(async (tx) => {
+      await tx.insert(users).values({
+        id,
+        role: 'alumni',
+        email,
+        name,
+        subtitle,
+        branch,
+        passwordHash: hashPassword(initialPassword),
+        mustChangePassword: true,
+      });
+      await tx.insert(alumniProfiles).values({
+        id,
+        ownerUid: id,
+        name,
+        graduationYear: gradYear,
+        branch,
+        role: 'Software Professional',
+        company: 'Alumni Network',
+        domain: 'Full-Stack & FinTech',
+        skills: ['Software Engineering'],
+        location: 'Bengaluru',
+        bio: `KLS VDIT Class of ${gradYear} ${branch}.`,
+        regNumber: usn,
+        source: 'google-form',
+        verificationStatus: 'pending',
+        openToInternshipReferrals: true,
+        openToProjectMentoring: true,
+        sharedProjectGuidesCount: 0,
+      });
+      await tx.insert(alumniPrivateContacts).values({
+        alumniId: id,
+        email,
+        phone,
+        linkedinUrl: '',
+      });
+    });
+
+    return { created: true, role: 'alumni', identifier: usn, mustChangePassword: true };
+  }
+
+  async changePassword(input: {
+    userId: string;
+    role: UserRole;
+    currentPassword: string;
+    newPassword: string;
+  }): Promise<AuthUser> {
+    await ensureDatabaseSchema();
+    const db = requireDb();
+
+    if (!input.newPassword || input.newPassword.length < 4) {
+      throw new StoreError(400, 'New password must be at least 4 characters long.');
+    }
+
+    const rows = await db.select().from(users).where(eq(users.id, input.userId)).limit(1);
+    const u = rows[0];
+    if (!u || u.role !== input.role) {
+      throw new StoreError(404, 'Account not found.');
+    }
+    if (!verifyPassword(input.currentPassword, u.passwordHash)) {
+      throw new StoreError(400, 'Current password is incorrect.');
+    }
+    if (verifyPassword(input.newPassword, u.passwordHash)) {
+      throw new StoreError(400, 'New password must be different from the current password.');
+    }
+
+    await db
+      .update(users)
+      .set({
+        passwordHash: hashPassword(input.newPassword),
+        mustChangePassword: false,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, input.userId));
+
+    const updated = await this.getAuthUserById(input.userId, input.role);
+    if (!updated) throw new StoreError(500, 'Unable to load updated profile.');
+    return updated;
   }
 
   async requestPasswordReset(input: {

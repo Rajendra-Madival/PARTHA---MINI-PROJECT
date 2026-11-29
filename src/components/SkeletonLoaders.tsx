@@ -5,10 +5,10 @@ export function DiscoverySkeletonGrid({ role }: { role: UserRole }) {
     <div
       role="status"
       aria-busy="true"
-      aria-label="Loading alumni mentors"
+      aria-label="Loading alumini mentors"
       className="grid grid-cols-1 gap-4 md:grid-cols-2"
     >
-      <span className="sr-only">Loading alumni mentors...</span>
+      <span className="sr-only">Loading alumini mentors...</span>
       {[1, 2, 3, 4, 5, 6].map((n) => (
         <div
           key={n}

@@ -3,6 +3,7 @@ import express, {
   type Request,
   type Response,
 } from 'express';
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -310,6 +311,80 @@ async function startServer() {
     requireAuth(),
     asyncRoute(async (req, res) => {
       res.json({ user: req.user });
+    }),
+  );
+
+  // First-login forced password change (used by Google Form–created accounts)
+  app.post(
+    '/api/auth/change-password',
+    requireAuth(),
+    writeLimiter,
+    asyncRoute(async (req, res) => {
+      const { currentPassword, newPassword } = req.body as {
+        currentPassword?: string;
+        newPassword?: string;
+      };
+      const updated = await postgresStore.changePassword({
+        userId: req.user!.id,
+        role: req.user!.role,
+        currentPassword: currentPassword ?? '',
+        newPassword: newPassword ?? '',
+      });
+      res.json({ user: updated });
+    }),
+  );
+
+  // Public account creation from Google Form submissions (Google Apps Script).
+  // Secured with a shared APPS_SCRIPT_SECRET header; initial password = USN.
+  app.post(
+    '/api/public/form-register',
+    authLimiter,
+    asyncRoute(async (req, res) => {
+      const expected = process.env.APPS_SCRIPT_SECRET?.trim();
+      if (!expected) {
+        res.status(503).json({
+          error: 'Form registration is not configured (APPS_SCRIPT_SECRET missing).',
+        });
+        return;
+      }
+
+      const provided = String(req.headers['x-apps-script-secret'] ?? '').trim();
+      const matches =
+        provided.length === expected.length &&
+        crypto.timingSafeEqual(Buffer.from(provided), Buffer.from(expected));
+      if (!matches) {
+        res.status(401).json({ error: 'Unauthorized form registration.' });
+        return;
+      }
+
+      const body = req.body as {
+        role?: 'student' | 'alumni';
+        name?: string;
+        email?: string;
+        usn?: string;
+        branch?: BranchCode;
+        semester?: number;
+        graduationYear?: number;
+        phone?: string;
+      };
+
+      if (body.role !== 'student' && body.role !== 'alumni') {
+        res.status(400).json({ error: 'Role must be student or alumni.' });
+        return;
+      }
+
+      const result = await postgresStore.registerFromForm({
+        role: body.role,
+        name: body.name ?? '',
+        email: body.email ?? '',
+        usn: body.usn ?? '',
+        branch: body.branch,
+        semester: body.semester,
+        graduationYear: body.graduationYear,
+        phone: body.phone,
+      });
+
+      res.status(result.created ? 201 : 200).json(result);
     }),
   );
 

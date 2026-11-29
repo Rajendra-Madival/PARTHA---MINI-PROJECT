@@ -50,7 +50,7 @@ export function SeniorIntakeFormPanel({
     () => forms[0]?.formId ?? '',
   );
   const [customTitle, setCustomTitle] = useState(
-    'PARTHA — KLS VDIT Alumni Mentor Intake',
+    'PARTHA — KLS VDIT Alumini Mentor Intake',
   );
   const [creating, setCreating] = useState(false);
   const [syncing, setSyncing] = useState(false);
@@ -73,7 +73,7 @@ export function SeniorIntakeFormPanel({
     ? [
         'Namaskara KLS VDIT Seniors!',
         '',
-        'We have launched PARTHA, our KLS VDIT Alumni Mentorship & Opportunity Portal. Please take 2 minutes to fill out this Google Form so juniors can discover mentors by domain & skills:',
+        'We have launched PARTHA, our KLS VDIT Alumini Mentorship & Opportunity Portal. Please take 2 minutes to fill out this Google Form so juniors can discover mentors by domain & skills:',
         '',
         activeForm.responderUri,
         '',
@@ -237,7 +237,7 @@ export function SeniorIntakeFormPanel({
       );
       await onDataImported();
       onNotify(
-        `Verified & imported ${pendingRows.length} alumni profile${pendingRows.length === 1 ? '' : 's'} into PARTHA.`,
+        `Verified & imported ${pendingRows.length} alumini profile${pendingRows.length === 1 ? '' : 's'} into PARTHA.`,
       );
     } catch (err) {
       setError(
@@ -269,7 +269,7 @@ export function SeniorIntakeFormPanel({
       <section className="rounded-xl border border-[#E5DFD0] bg-[#FFFEFA] px-6 py-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs font-medium text-emerald-800">
-            Live Google Forms API · WhatsApp Alumni Outreach
+            Live Google Forms API · WhatsApp Alumini Outreach
           </p>
           <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#18221D]">
             Senior Intake Google Form
@@ -325,7 +325,7 @@ export function SeniorIntakeFormPanel({
             value={customTitle}
             onChange={(e) => setCustomTitle(e.target.value)}
             aria-label="Google Form title"
-            placeholder="PARTHA — KLS VDIT Alumni Mentor Intake"
+            placeholder="PARTHA — KLS VDIT Alumini Mentor Intake"
             className="flex-1 rounded-lg border border-[#E5DFD0] bg-white px-3.5 py-2.5 text-sm text-[#18221D] focus:border-emerald-700 focus:outline-none"
           />
           <button
@@ -370,7 +370,7 @@ export function SeniorIntakeFormPanel({
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="font-display text-base font-semibold text-[#18221D]">
-                  2. Float Form in Alumni WhatsApp Groups
+                  2. Float Form in Alumini WhatsApp Groups
                 </h2>
                 <p className="mt-0.5 text-xs text-stone-500">
                   Share the live link or send the ready-to-post WhatsApp message below.

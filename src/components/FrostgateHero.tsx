@@ -589,7 +589,7 @@ export function FrostgateHero({ onSelectPortal }: FrostgateHeroProps) {
                 scrollToSection('#auth-portal', { role: 'alumni', mode: 'login' })
               }
             >
-              ALUMNI
+              ALUMINI
             </button>
             <button
               type="button"

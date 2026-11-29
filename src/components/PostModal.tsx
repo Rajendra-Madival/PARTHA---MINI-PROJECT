@@ -128,7 +128,7 @@ export function PostModal({
               id="post-modal-title"
               className="font-display text-base font-semibold text-[#18221D]"
             >
-              Publish to KLS VDIT Alumni Hub
+              Publish to KLS VDIT Alumini Hub
             </h2>
             <p className="text-xs text-stone-500">
               Posting as {user.name} ({user.subtitle})

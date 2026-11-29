@@ -102,8 +102,8 @@ export function OpportunitiesFeedView({
           </h1>
           <p className="mt-1 text-sm text-stone-600">
             {initialFeed === 'opportunities'
-              ? 'Internships, jobs, hackathons, competitions, and research openings shared by alumni.'
-              : 'Interview preparation, learning resources, roadmaps, and career guides shared by alumni.'}
+              ? 'Internships, jobs, hackathons, competitions, and research openings shared by alumini.'
+              : 'Interview preparation, learning resources, roadmaps, and career guides shared by alumini.'}
           </p>
         </div>
 
@@ -229,7 +229,7 @@ export function OpportunitiesFeedView({
                 ? 'Bookmark opportunities you want to apply to later, or uncheck Saved only.'
                 : oppTypeFilter !== 'All' || domainFilter !== 'All'
                   ? 'Try selecting All types or another domain.'
-                  : 'Verified alumni and Placement Cell Admins can publish internships, jobs, and collaborative projects here.'}
+                  : 'Verified alumini and Placement Cell Admins can publish internships, jobs, and collaborative projects here.'}
             </p>
           </div>
         ) : (
@@ -396,7 +396,7 @@ export function OpportunitiesFeedView({
           <p className="mt-1 text-xs text-stone-500">
             {domainFilter !== 'All'
               ? 'Select All domains to see every prep guide.'
-              : 'Verified alumni and admins can share interview prep and career guides from the button above.'}
+              : 'Verified alumini and admins can share interview prep and career guides from the button above.'}
           </p>
         </div>
       ) : (

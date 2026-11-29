@@ -64,6 +64,7 @@ export interface AuthUser {
   verificationStatus?: VerificationStatus;
   avatarUrl?: string;
   studentProfile?: StudentTargetProfile;
+  mustChangePassword?: boolean;
 }
 
 export interface AuthSession {

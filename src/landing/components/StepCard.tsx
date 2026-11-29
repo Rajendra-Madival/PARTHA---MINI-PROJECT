@@ -179,7 +179,7 @@ export function StepCard({
                 onClick={onJoinAlumni}
                 className="min-h-[36px] px-3 rounded-xl text-xs font-semibold border border-[var(--c-forest-900)] bg-[var(--c-brand-green)] text-[var(--c-forest-900)] hover:bg-[#D1FAE5] transition-colors cursor-pointer"
               >
-                Join as alumni
+                Join as alumini
               </button>
             )}
           </div>

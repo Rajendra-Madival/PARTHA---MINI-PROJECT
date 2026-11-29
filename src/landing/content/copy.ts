@@ -29,9 +29,9 @@ export const COPY = {
     id: 'hero' as const,
     mode: 'light' as SectionMode,
     title: 'Partha',
-    tagline: 'From Alumni Experience to Student Success',
+    tagline: 'From Alumini Experience to Student Success',
     // CONFIRM: copy owner
-    subline: 'Alumni mentorship for the path ahead.',
+    subline: 'Alumini mentorship for the path ahead.',
     cta: 'Follow the arrow',
     backdropClass: 'v3-backdrop-dawn',
   },
@@ -48,7 +48,7 @@ export const COPY = {
       waypointLabel: 'Stop 1 of 5: The Ashram',
       stepTitle: 'Find your guidance',
       // CONFIRM: copy owner
-      body: 'Browse verified alumni from your college and find the guide who has walked your path.',
+      body: 'Browse verified alumini from your college and find the guide who has walked your path.',
       backdropClass: 'v3-backdrop-warm-gold',
     },
     {
@@ -56,7 +56,7 @@ export const COPY = {
       stopNumber: 2,
       mode: 'dark',
       side: 'left',
-      epicTitle: 'The Bridge of Stones',
+      epicTitle: 'RAMA SETU',
       waypointLabel: 'Stop 2 of 5: The Bridge of Stones',
       stepTitle: 'Request mentorship',
       // CONFIRM: copy owner
@@ -72,7 +72,7 @@ export const COPY = {
       waypointLabel: 'Stop 3 of 5: Kurukshetra',
       stepTitle: 'Discover opportunities',
       // CONFIRM: copy owner
-      body: 'Internships, jobs, and projects posted by verified alumni, all in one place.',
+      body: 'Internships, jobs, and projects posted by verified alumini, all in one place.',
       backdropClass: 'v3-backdrop-night',
     },
     {
@@ -80,13 +80,13 @@ export const COPY = {
       stopNumber: 4,
       mode: 'light',
       side: 'left',
-      epicTitle: 'The Dawn Lake',
+      epicTitle: 'Jñāna Sarovara',
       waypointLabel: 'Stop 4 of 5: The Dawn Lake',
       stepTitle: 'Knowledge Hub',
       // CONFIRM: copy owner
-      body: 'Guides written by alumni, upvoted so the most useful rise to the top. Save what you need for later.',
+      body: 'Guides written by alumini, upvoted so the most useful rise to the top. Save what you need for later.',
       // CONFIRM: copy owner
-      alumniLine: 'Alumni: pass the lamp on. Join as alumni.',
+      alumniLine: 'Alumini: pass the lamp on. Join as alumini.',
       backdropClass: 'v3-backdrop-mint-gold',
     },
     {

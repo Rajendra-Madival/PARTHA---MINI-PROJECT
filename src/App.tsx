@@ -4,6 +4,7 @@ import { AdminDashboardView } from './components/AdminDashboardView';
 import { AlumniDashboardView } from './components/AlumniDashboardView';
 import { AuthScreen } from './components/AuthScreen';
 import { ConnectionsView } from './components/ConnectionsView';
+import { ForcePasswordChange } from './components/ForcePasswordChange';
 import { GuideReaderModal } from './components/GuideReaderModal';
 import { MentorshipModal } from './components/MentorshipModal';
 import { Navbar, type ActiveTab } from './components/Navbar';
@@ -226,7 +227,7 @@ export default function App() {
       } catch (err) {
         if (!silent) {
           showToast(
-            err instanceof Error ? err.message : 'Unable to load alumni directory.',
+            err instanceof Error ? err.message : 'Unable to load alumini directory.',
           );
         }
       } finally {
@@ -439,7 +440,7 @@ export default function App() {
       loadDiscovery(res.user, discoveryFilters, alumniPage, true),
       loadCoreData(res.user, true),
     ]);
-    showToast('Alumni profile details saved.');
+    showToast('Alumini profile details saved.');
   }
 
   async function handleSaveAdminDetails(payload: {
@@ -530,7 +531,7 @@ export default function App() {
       loadCoreData(user, true),
       loadDiscovery(user, discoveryFilters, alumniPage, true),
     ]);
-    showToast(`${target?.name ?? 'Alumnus'} is now verified and live for students.`);
+    showToast(`${target?.name ?? 'Alumini'} is now verified and live for students.`);
   }
 
   async function handleRejectAlumni(alumniId: string) {
@@ -541,7 +542,7 @@ export default function App() {
       loadCoreData(user, true),
       loadDiscovery(user, discoveryFilters, alumniPage, true),
     ]);
-    showToast(`${target?.name ?? 'Alumnus'} was removed from the verification queue.`);
+    showToast(`${target?.name ?? 'Alumini'} was removed from the verification queue.`);
   }
 
   async function handleAdminAccountActive(userId: string, isActive: boolean) {
@@ -779,6 +780,20 @@ export default function App() {
           }
         />
       </Suspense>
+    );
+  }
+
+  if (user.mustChangePassword) {
+    return (
+      <ForcePasswordChange
+        user={user}
+        onUpdated={(updated) => {
+          setUser(updated);
+          setStudentProfile(updated.studentProfile ?? null);
+          showToast('Password updated. Welcome to PARTHA.');
+        }}
+        onLogout={handleLogout}
+      />
     );
   }
 
@@ -1043,9 +1058,9 @@ export default function App() {
       <footer className="mb-14 md:mb-0 border-t border-[#E5DFD0] bg-[#FFFEFA] py-5">
         <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-2 px-4 text-xs text-stone-500 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <span>
-            PARTHA — Alumni Mentorship &amp; Opportunity Platform · KLS VDIT Haliyal
+            PARTHA — Alumini Mentorship &amp; Opportunity Platform · KLS VDIT Haliyal
           </span>
-          <span>Privacy-gated mentorship &amp; verified alumni directory</span>
+          <span>Privacy-gated mentorship &amp; verified alumini directory</span>
         </div>
       </footer>
 

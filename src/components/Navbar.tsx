@@ -54,8 +54,8 @@ export function Navbar({
       ? [
           {
             id: 'discover',
-            label: 'Find Alumni',
-            mobileLabel: 'Alumni',
+            label: 'Find Alumini',
+            mobileLabel: 'Alumini',
             icon: Compass,
           },
           {
@@ -107,7 +107,7 @@ export function Navbar({
             },
             {
               id: 'discover',
-              label: 'Alumni Directory',
+              label: 'Alumini Directory',
               mobileLabel: 'Directory',
               icon: Compass,
             },
@@ -134,8 +134,8 @@ export function Navbar({
             },
             {
               id: 'discover',
-              label: 'Verified Alumni',
-              mobileLabel: 'Alumni',
+              label: 'Verified Alumini',
+              mobileLabel: 'Alumini',
               icon: Compass,
             },
             {
@@ -162,7 +162,7 @@ export function Navbar({
     user.role === 'student'
       ? 'Student'
       : user.role === 'alumni'
-        ? 'Alumni'
+        ? 'Alumini'
         : 'Admin';
 
   return (

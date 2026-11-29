@@ -14,9 +14,9 @@ gsap.registerPlugin(ScrollTrigger);
 
 const FEATURES = [
   {
-    title: 'Alumni Mentorship',
+    title: 'Alumini Mentorship',
     description:
-      'Career guidance, referrals and technical mentorship from experienced alumni.',
+      'Career guidance, referrals and technical mentorship from experienced alumini.',
     icon: Users,
   },
   {
@@ -332,7 +332,7 @@ export function ParthaLandingPage({ children }: ParthaLandingPageProps) {
           <p className="partha-auth-copy">
             Find the guidance, knowledge and community to take your next step.
           </p>
-          <span className="partha-auth-signature">KLS VDIT · Alumni Hub</span>
+          <span className="partha-auth-signature">KLS VDIT · Alumini Hub</span>
         </div>
         <div className="partha-auth-form">{children}</div>
       </section>
