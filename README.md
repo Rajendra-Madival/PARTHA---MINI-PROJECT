@@ -30,7 +30,7 @@ PARTHA is a full-stack alumni mentorship, explainable mentor discovery, career o
 
 ### 6. Placement Cell Admin Console & Google Forms Intake
 - **Mentor Verification Queue**: Admins review, verify, or reject alumni mentor registrations and manage user active/inactive statuses.
-- **Google Forms Senior Intake** (`src/services/googleForms.ts`, `src/lib/firebase.ts`): Admins authenticate via Firebase Google OAuth (token kept strictly in memory) to generate standardized alumni intake Google Forms, preview submitted responses, and import alumni mentors directly into PostgreSQL without duplicate imports.
+- **Google Forms Senior Intake** (`src/services/googleForms.ts`, `src/lib/googleWorkspace.ts`): Admins authenticate via Google Identity Services OAuth2 (token kept strictly in memory) to generate standardized alumni intake Google Forms, preview submitted responses, and import alumni mentors directly into PostgreSQL without duplicate imports.
 - **Metrics & Student Directory**: View platform-wide metrics, student profiles, and uploaded student resumes.
 
 ### 7. Notifications & Transactional Email
@@ -43,7 +43,7 @@ PARTHA is a full-stack alumni mentorship, explainable mentor discovery, career o
 
 - **Frontend**: React 19, TypeScript, Vite 8, Tailwind CSS v4, Lucide React, Base UI / shadcn components
 - **Backend**: Express 4, Node.js (`tsx`), PostgreSQL (`pg`) with Drizzle ORM (`drizzle-orm`)
-- **Integrations**: Firebase Auth (Google Workspace OAuth for Google Forms API), Google Forms REST API, Resend Email API
+- **Integrations**: Google Identity Services (OAuth2 for Google Forms API), Google Forms REST API, Resend Email API
 - **Testing & Quality**: Vitest, Testing Library (`@testing-library/react`, `@testing-library/dom`), Playwright, TypeScript (`tsc --noEmit`)
 
 ---
@@ -63,7 +63,7 @@ PARTHA is a full-stack alumni mentorship, explainable mentor discovery, career o
 ├── src/
 │   ├── App.tsx                # Main authenticated portal & state orchestration
 │   ├── components/            # Role dashboards, discovery, mentorship, opportunities, guides, admin & intake views
-│   ├── lib/firebase.ts        # Firebase Google OAuth helper (in-memory Workspace token)
+│   ├── lib/googleWorkspace.ts # Google Identity Services OAuth2 helper (in-memory token)
 │   ├── services/
 │   │   ├── api.ts             # Typed frontend API client
 │   │   └── googleForms.ts     # Google Forms creation & response import service
@@ -102,6 +102,7 @@ cp .env.example .env
 | `ADMIN_PASSCODE` | No | Server-side passcode required to claim Placement Cell Admin access |
 | `RESEND_API_KEY` | No | Resend API key for transactional emails (password reset OTPs, mentorship updates) |
 | `RESEND_FROM_EMAIL` | No | Sender address for Resend emails (defaults to `PARTHA <onboarding@resend.dev>`) |
+| `VITE_GOOGLE_OAUTH_CLIENT_ID` | No | Google OAuth 2.0 Web Client ID for Admin Google Forms Senior Intake |
 
 > **Note:** Never commit `.env` files or database credentials. `.env*` is ignored by `.gitignore`.
 

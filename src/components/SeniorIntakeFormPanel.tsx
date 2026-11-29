@@ -16,7 +16,7 @@ import { useEffect, useState } from 'react';
 import {
   getWorkspaceAccessToken,
   requestGoogleFormsPermission,
-} from '../lib/firebase';
+} from '../lib/googleWorkspace';
 import { parthaApi } from '../services/api';
 import {
   createSeniorIntakeGoogleForm,
