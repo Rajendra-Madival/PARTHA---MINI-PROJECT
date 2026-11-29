@@ -69,6 +69,7 @@ const SCHEMA_STATEMENTS = [
   `CREATE TABLE IF NOT EXISTS student_profiles (
     user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     usn TEXT NOT NULL DEFAULT '',
+    phone TEXT NOT NULL DEFAULT '',
     branch TEXT NOT NULL DEFAULT 'CSE',
     semester INTEGER NOT NULL DEFAULT 6,
     target_skills TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
@@ -95,6 +96,7 @@ const SCHEMA_STATEMENTS = [
   `ALTER TABLE student_profiles ADD COLUMN IF NOT EXISTS github_url TEXT NOT NULL DEFAULT ''`,
   `ALTER TABLE student_profiles ADD COLUMN IF NOT EXISTS linkedin_url TEXT NOT NULL DEFAULT ''`,
   `ALTER TABLE student_profiles ADD COLUMN IF NOT EXISTS leetcode_url TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE student_profiles ADD COLUMN IF NOT EXISTS phone TEXT NOT NULL DEFAULT ''`,
   `CREATE TABLE IF NOT EXISTS alumni_profiles (
     id TEXT PRIMARY KEY,
     owner_uid TEXT NOT NULL,

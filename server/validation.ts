@@ -1,6 +1,12 @@
-import type { BranchCode, MentorshipGoal, OpportunityType } from '../src/types/index.ts';
+import {
+  BRANCH_CODES,
+  type BranchCode,
+  type MentorshipGoal,
+  type OpportunityType,
+} from '../src/types/index.ts';
+export { normalizeIndianPhone } from '../src/utils/phone.ts';
 
-export const VALID_BRANCHES: BranchCode[] = ['CSE', 'ISE', 'ECE', 'ME', 'EEE'];
+export const VALID_BRANCHES: BranchCode[] = BRANCH_CODES;
 export const VALID_GOALS: MentorshipGoal[] = [
   'Career Guidance',
   'Resume Review',
@@ -27,7 +33,7 @@ export function isValidEmail(email: string): boolean {
 }
 
 export function normalizeBranch(value: unknown): BranchCode {
-  const upper = clampText(value, 20).toUpperCase();
+  const upper = clampText(value, 20).toUpperCase().replace(/\s+/g, '');
   if (VALID_BRANCHES.includes(upper as BranchCode)) {
     return upper as BranchCode;
   }

@@ -53,6 +53,7 @@ import {
   isValidEmail,
   normalizeBranch,
   normalizeEmail,
+  normalizeIndianPhone,
   normalizeStringArray,
   VALID_BRANCHES,
   validateSafeAvatarUrl,
@@ -347,6 +348,7 @@ class PostgresParthaStore {
         id: u.id,
         name: u.name,
         email: u.email,
+        phone: sp?.phone ?? '',
         usn: sp?.usn ?? '',
         branch: normalizeBranch(sp?.branch ?? u.branch),
         semester: sp?.semester ?? 6,
@@ -559,6 +561,7 @@ class PostgresParthaStore {
   async registerStudent(input: {
     name: string;
     email: string;
+    phone?: string;
     usn: string;
     branch: BranchCode;
     semester: number;
@@ -576,6 +579,10 @@ class PostgresParthaStore {
     const db = requireDb();
 
     const email = normalizeEmail(input.email);
+    const phone = normalizeIndianPhone(input.phone ?? '');
+    if (phone === null) {
+      throw new StoreError(400, 'Enter a valid 10-digit Indian phone number (+91).');
+    }
     const usn = clampText(input.usn, 40).toUpperCase();
     const name = clampText(input.name, 120);
     const branch = normalizeBranch(input.branch);
@@ -634,6 +641,7 @@ class PostgresParthaStore {
       await tx.insert(studentProfiles).values({
         userId: id,
         usn,
+        phone,
         branch,
         semester,
         targetSkills: skills.length > 0 ? skills : ['Python', 'Machine Learning'],
@@ -669,6 +677,10 @@ class PostgresParthaStore {
     const db = requireDb();
 
     const email = normalizeEmail(input.email);
+    const phone = normalizeIndianPhone(input.phone ?? '');
+    if (!phone) {
+      throw new StoreError(400, 'Enter a valid 10-digit Indian phone number (+91).');
+    }
     const reg = clampText(input.regNumber, 40).toUpperCase();
     const name = clampText(input.name, 120);
     const gradYear = Math.min(2035, Math.max(1995, Math.round(Number(input.graduationYear) || 2022)));
@@ -743,7 +755,7 @@ class PostgresParthaStore {
       await tx.insert(alumniPrivateContacts).values({
         alumniId: id,
         email,
-        phone: clampText(input.phone ?? '', 40),
+        phone,
         linkedinUrl: '',
       });
     });
@@ -924,6 +936,13 @@ class PostgresParthaStore {
       typeof updates.semester === 'number'
         ? Math.min(8, Math.max(1, Math.round(updates.semester)))
         : existingSp?.semester ?? 6;
+    const nextPhone =
+      typeof updates.phone === 'string'
+        ? normalizeIndianPhone(updates.phone)
+        : existingSp?.phone ?? '';
+    if (nextPhone === null) {
+      throw new StoreError(400, 'Enter a valid 10-digit Indian phone number (+91).');
+    }
     const nextSkills = Array.isArray(updates.targetSkills)
       ? normalizeStringArray(updates.targetSkills, 15, 40)
       : existingSp?.targetSkills ?? ['Python'];
@@ -1008,6 +1027,7 @@ class PostgresParthaStore {
         .values({
           userId: studentId,
           usn: nextUsn,
+          phone: nextPhone,
           branch: nextBranch,
           semester: nextSemester,
           targetSkills: nextSkills.length > 0 ? nextSkills : ['Python'],
@@ -1029,6 +1049,7 @@ class PostgresParthaStore {
           target: studentProfiles.userId,
           set: {
             usn: nextUsn,
+            phone: nextPhone,
             branch: nextBranch,
             semester: nextSemester,
             targetSkills: nextSkills.length > 0 ? nextSkills : ['Python'],
@@ -3110,6 +3131,7 @@ class PostgresParthaStore {
         email: users.email,
         registeredAt: users.createdAt,
         usn: studentProfiles.usn,
+        phone: studentProfiles.phone,
         branch: studentProfiles.branch,
         semester: studentProfiles.semester,
         targetSkills: studentProfiles.targetSkills,
@@ -3137,6 +3159,7 @@ class PostgresParthaStore {
         id: row.id,
         name: row.name,
         email: row.email,
+        phone: row.phone,
         usn: row.usn,
         branch: normalizeBranch(row.branch),
         semester: row.semester,

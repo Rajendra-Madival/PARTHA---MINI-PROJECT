@@ -128,13 +128,14 @@ export const parthaApi = {
   async registerStudent(payload: {
     name: string;
     email: string;
+    phone?: string;
     usn: string;
     branch: BranchCode;
     semester: number;
-    targetSkills: string[];
-    targetDomain: string;
-    mentorshipGoals: string[];
-    customMentorshipGoal: string;
+    targetSkills?: string[];
+    targetDomain?: string;
+    mentorshipGoals?: string[];
+    customMentorshipGoal?: string;
     password: string;
   }): Promise<AuthSession> {
     const session = await requestJson<AuthSession>('/api/auth/register-student', {

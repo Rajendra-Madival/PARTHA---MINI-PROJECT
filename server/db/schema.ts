@@ -36,6 +36,7 @@ export const studentProfiles = pgTable('student_profiles', {
     .primaryKey()
     .references(() => users.id, { onDelete: 'cascade' }),
   usn: text('usn').notNull().default(''),
+  phone: text('phone').notNull().default(''),
   branch: text('branch').notNull().default('CSE'),
   semester: integer('semester').notNull().default(6),
   targetSkills: text('target_skills').array().notNull().default([]),

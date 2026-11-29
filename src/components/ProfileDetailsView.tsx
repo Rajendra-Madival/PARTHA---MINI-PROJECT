@@ -8,18 +8,26 @@ import {
 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { parthaApi } from '../services/api';
-import type {
-  AlumniProfile,
-  AuthUser,
-  BranchCode,
-  StudentTargetProfile,
+import { extractIndianPhoneDigits, normalizeIndianPhone } from '../utils/phone';
+import {
+  deriveGraduationYearFromUsn,
+  syncBranchWithUsn,
+  syncGraduationYearWithUsn,
+  syncSemesterWithUsn,
+} from '../utils/usn';
+import {
+  BRANCH_CODES,
+  type AlumniProfile,
+  type AuthUser,
+  type BranchCode,
+  type StudentTargetProfile,
 } from '../types';
 import { DomainSelect } from './DomainSelect';
 import { ProfileAvatarEditor } from './ProfileAvatarEditor';
 import { SkillPicker } from './SkillPicker';
-import { DOMAINS, MENTORSHIP_GOALS } from './profileOptions';
+import { DOMAINS, MENTORSHIP_GOALS, SEMESTER_OPTIONS } from './profileOptions';
 
-const BRANCHES: BranchCode[] = ['CSE', 'ISE', 'ECE', 'ME', 'EEE'];
+const BRANCHES: BranchCode[] = BRANCH_CODES;
 
 interface ProfileDetailsViewProps {
   user: AuthUser;
@@ -66,6 +74,9 @@ export function ProfileDetailsView({
   // Student form state
   const [stuName, setStuName] = useState(studentProfile.name || user.name);
   const [stuUsn, setStuUsn] = useState(studentProfile.usn);
+  const [stuPhone, setStuPhone] = useState(
+    extractIndianPhoneDigits(studentProfile.phone ?? ''),
+  );
   const [stuBranch, setStuBranch] = useState<BranchCode>(studentProfile.branch);
   const [stuSemester, setStuSemester] = useState(studentProfile.semester);
   const [stuDomain, setStuDomain] = useState(studentProfile.targetDomain);
@@ -96,7 +107,11 @@ export function ProfileDetailsView({
     alumniProfile?.regNumber || studentProfile.usn || '',
   );
   const [aluGradYear, setAluGradYear] = useState(
-    alumniProfile?.graduationYear ?? 2022,
+    alumniProfile?.graduationYear ??
+      deriveGraduationYearFromUsn(
+        alumniProfile?.regNumber || studentProfile.usn || '',
+      ) ??
+      2022,
   );
   const [aluBranch, setAluBranch] = useState<BranchCode>(
     alumniProfile?.branch ?? studentProfile.branch ?? 'CSE',
@@ -142,6 +157,7 @@ export function ProfileDetailsView({
   useEffect(() => {
     setStuName(studentProfile.name || user.name);
     setStuUsn(studentProfile.usn);
+    setStuPhone(extractIndianPhoneDigits(studentProfile.phone ?? ''));
     setStuBranch(studentProfile.branch);
     setStuSemester(studentProfile.semester);
     setStuDomain(studentProfile.targetDomain || DOMAINS[0]);
@@ -193,11 +209,17 @@ export function ProfileDetailsView({
   async function handleStudentSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    const normalizedPhone = normalizeIndianPhone(stuPhone);
+    if (normalizedPhone === null) {
+      setError('Enter a valid 10-digit Indian phone number (+91).');
+      return;
+    }
     setSaving(true);
     try {
       await onSaveStudent({
         name: stuName.trim(),
         usn: stuUsn.trim().toUpperCase(),
+        phone: normalizedPhone,
         branch: stuBranch,
         semester: stuSemester,
         targetDomain: stuDomain,
@@ -414,7 +436,16 @@ export function ProfileDetailsView({
                 type="text"
                 required
                 value={stuUsn}
-                onChange={(e) => setStuUsn(e.target.value)}
+                onChange={(e) => {
+                  const nextUsn = e.target.value;
+                  setStuBranch((prev) =>
+                    syncBranchWithUsn(stuUsn, nextUsn, prev),
+                  );
+                  setStuSemester((prev) =>
+                    syncSemesterWithUsn(stuUsn, nextUsn, prev),
+                  );
+                  setStuUsn(nextUsn);
+                }}
                 placeholder="e.g., 2VD23CS045"
                 className="w-full rounded-lg border border-[#E5DFD0] bg-white px-3.5 py-2 text-sm font-mono focus:border-emerald-700 focus:outline-none"
               />
@@ -441,14 +472,40 @@ export function ProfileDetailsView({
               <label className="block text-xs font-semibold text-stone-700 mb-1">
                 Current Semester
               </label>
-              <input
-                type="number"
-                min={1}
-                max={8}
+              <select
                 value={stuSemester}
                 onChange={(e) => setStuSemester(Number(e.target.value))}
-                className="w-full rounded-lg border border-[#E5DFD0] bg-white px-3.5 py-2 text-sm tabular-nums focus:border-emerald-700 focus:outline-none"
-              />
+                className="w-full rounded-lg border border-[#E5DFD0] bg-white px-3.5 py-2 text-sm focus:border-emerald-700 focus:outline-none"
+              >
+                {SEMESTER_OPTIONS.map((sem) => (
+                  <option key={sem.value} value={sem.value}>
+                    {sem.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-stone-700 mb-1">
+                Phone Number
+              </label>
+              <div className="flex w-full overflow-hidden rounded-lg border border-[#E5DFD0] bg-white focus-within:border-emerald-700">
+                <span className="inline-flex items-center border-r border-[#E5DFD0] bg-[#FAF7F0] px-3 text-xs font-semibold text-stone-700 select-none">
+                  +91
+                </span>
+                <input
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  pattern="[0-9]{10}"
+                  value={stuPhone}
+                  onChange={(e) =>
+                    setStuPhone(extractIndianPhoneDigits(e.target.value))
+                  }
+                  placeholder="9876543210"
+                  className="w-full bg-transparent px-3.5 py-2 text-sm tabular-nums focus:outline-none"
+                />
+              </div>
             </div>
 
             <div>
@@ -716,7 +773,16 @@ export function ProfileDetailsView({
                   type="text"
                   required
                   value={aluUsn}
-                  onChange={(e) => setAluUsn(e.target.value)}
+                  onChange={(e) => {
+                    const nextUsn = e.target.value;
+                    setAluBranch((prev) =>
+                      syncBranchWithUsn(aluUsn, nextUsn, prev),
+                    );
+                    setAluGradYear((prev) =>
+                      syncGraduationYearWithUsn(aluUsn, nextUsn, prev),
+                    );
+                    setAluUsn(nextUsn);
+                  }}
                   placeholder="e.g., 2VD19CS014"
                   className="w-full rounded-lg border border-[#E5DFD0] bg-white px-3.5 py-2 text-sm font-mono focus:border-emerald-700 focus:outline-none"
                 />

@@ -2,6 +2,8 @@ import {
   AlertCircle,
   ArrowRight,
   Database,
+  Eye,
+  EyeOff,
   GraduationCap,
   RefreshCw,
   ShieldCheck,
@@ -10,15 +12,20 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { parthaApi } from '../services/api';
-import { DomainSelect } from './DomainSelect';
-import { SkillPicker } from './SkillPicker';
-import { MENTORSHIP_GOALS } from './profileOptions';
-import type {
-  AdminBootstrapStatus,
-  AuthSession,
-  BranchCode,
-  DatabaseHealthStatus,
-  UserRole,
+import { extractIndianPhoneDigits, normalizeIndianPhone } from '../utils/phone';
+import {
+  syncBranchWithUsn,
+  syncGraduationYearWithUsn,
+  syncSemesterWithUsn,
+} from '../utils/usn';
+import { SEMESTER_OPTIONS } from './profileOptions';
+import {
+  BRANCH_CODES,
+  type AdminBootstrapStatus,
+  type AuthSession,
+  type BranchCode,
+  type DatabaseHealthStatus,
+  type UserRole,
 } from '../types';
 
 interface AuthScreenProps {
@@ -33,7 +40,7 @@ interface AuthScreenProps {
   modeNonce?: number;
 }
 
-const BRANCHES: BranchCode[] = ['CSE', 'ISE', 'ECE', 'ME', 'EEE'];
+const BRANCHES: BranchCode[] = BRANCH_CODES;
 
 const ROLE_TABS: Array<{
   id: UserRole;
@@ -52,6 +59,87 @@ const INPUT_CLASS =
 
 const COMPACT_INPUT_CLASS =
   'h-9 w-full rounded-lg border border-[#E5DFD0] bg-white px-3 text-[13px] text-[#18221D] placeholder:text-stone-400 transition-colors focus:border-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-800/10';
+
+function IndianPhoneInput({
+  id,
+  value,
+  onChange,
+  required,
+}: {
+  id: string;
+  value: string;
+  onChange: (digits: string) => void;
+  required?: boolean;
+}) {
+  return (
+    <div className="flex h-9 w-full overflow-hidden rounded-lg border border-[#E5DFD0] bg-white transition-colors focus-within:border-emerald-800 focus-within:ring-2 focus-within:ring-emerald-800/10">
+      <span className="inline-flex items-center border-r border-[#E5DFD0] bg-[#FAF7F0] px-2.5 text-xs font-semibold text-stone-700 select-none">
+        +91
+      </span>
+      <input
+        id={id}
+        type="tel"
+        inputMode="numeric"
+        required={required}
+        minLength={10}
+        maxLength={10}
+        pattern="[0-9]{10}"
+        title="Enter a 10-digit Indian phone number"
+        value={value}
+        onChange={(e) => onChange(extractIndianPhoneDigits(e.target.value))}
+        placeholder="9876543210"
+        className="h-full w-full bg-transparent px-3 text-[13px] text-[#18221D] placeholder:text-stone-400 focus:outline-none tabular-nums"
+      />
+    </div>
+  );
+}
+
+function PasswordInput({
+  id,
+  value,
+  onChange,
+  placeholder,
+  minLength,
+  required,
+  className,
+}: {
+  id?: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  minLength?: number;
+  required?: boolean;
+  className: string;
+}) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="relative">
+      <input
+        id={id}
+        type={visible ? 'text' : 'password'}
+        required={required}
+        minLength={minLength}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className={`${className} pr-9`}
+      />
+      <button
+        type="button"
+        onClick={() => setVisible((prev) => !prev)}
+        aria-label={visible ? 'Hide password' : 'Show password'}
+        aria-pressed={visible}
+        className="absolute inset-y-0 right-0 flex items-center px-2.5 text-stone-400 hover:text-stone-700 cursor-pointer"
+      >
+        {visible ? (
+          <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+        ) : (
+          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+        )}
+      </button>
+    </div>
+  );
+}
 
 export function AuthScreen({
   dbHealth,
@@ -110,13 +198,9 @@ export function AuthScreen({
   const [stuName, setStuName] = useState('');
   const [stuUsn, setStuUsn] = useState('');
   const [stuBranch, setStuBranch] = useState<BranchCode>('CSE');
-  const [stuSemester, setStuSemester] = useState(6);
+  const [stuSemester, setStuSemester] = useState(1);
+  const [stuPhone, setStuPhone] = useState('');
   const [stuEmail, setStuEmail] = useState('');
-  const [stuSkills, setStuSkills] = useState<string[]>(['Python', 'Machine Learning']);
-  const [stuDomain, setStuDomain] = useState('AI / Machine Learning');
-  const [stuGoals, setStuGoals] = useState<string[]>([]);
-  const [stuCustomGoal, setStuCustomGoal] = useState('');
-  const [stuResumeFile, setStuResumeFile] = useState<File | null>(null);
   const [stuPassword, setStuPassword] = useState('');
 
   // Alumni registration state
@@ -211,39 +295,31 @@ export function AuthScreen({
   async function handleStudentRegister(e: FormEvent) {
     e.preventDefault();
     setError(null);
+
+    const normalizedPhone = normalizeIndianPhone(stuPhone);
+    if (!normalizedPhone) {
+      setError('Enter a valid 10-digit Indian phone number (+91).');
+      return;
+    }
+
+    const cleanEmail = stuEmail.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setError('Enter a valid college email address.');
+      return;
+    }
+
     setLoading(true);
     try {
       const session = await parthaApi.registerStudent({
         name: stuName,
-        email: stuEmail,
+        email: cleanEmail,
+        phone: normalizedPhone,
         usn: stuUsn,
         branch: stuBranch,
         semester: stuSemester,
-        targetSkills: stuSkills,
-        targetDomain: stuDomain,
-        mentorshipGoals: stuGoals,
-        customMentorshipGoal: stuGoals.includes('Other') ? stuCustomGoal : '',
         password: stuPassword,
       });
-      let uploadNotice: string | undefined;
-      if (stuResumeFile) {
-        try {
-          await parthaApi.uploadStudentResume(stuResumeFile);
-        } catch (uploadError) {
-          uploadNotice =
-            uploadError instanceof Error
-              ? `Account created, but resume upload failed: ${uploadError.message}`
-              : 'Account created, but resume upload failed. Try again from your profile.';
-        }
-        if (!uploadNotice) {
-          try {
-            session.user = await parthaApi.getMe();
-          } catch {
-            uploadNotice = 'Resume uploaded; refresh your profile to see the updated filename.';
-          }
-        }
-      }
-      onAuthenticated(session, uploadNotice);
+      onAuthenticated(session);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Registration failed.');
     } finally {
@@ -254,12 +330,19 @@ export function AuthScreen({
   async function handleAlumniRegister(e: FormEvent) {
     e.preventDefault();
     setError(null);
+
+    const normalizedPhone = normalizeIndianPhone(aluPhone);
+    if (!normalizedPhone) {
+      setError('Enter a valid 10-digit Indian phone number (+91).');
+      return;
+    }
+
     setLoading(true);
     try {
       const session = await parthaApi.registerAlumni({
         name: aluName,
         email: aluEmail,
-        phone: aluPhone,
+        phone: normalizedPhone,
         regNumber: aluUsn,
         graduationYear: aluGradYear,
         branch: aluBranch,
@@ -888,10 +971,14 @@ export function AuthScreen({
                 <form onSubmit={handleStudentRegister} className="my-auto space-y-3">
                   <div className="grid grid-cols-1 gap-x-3 gap-y-2.5 sm:grid-cols-2">
                     <div>
-                      <label className="block text-xs font-semibold text-stone-700 mb-1">
+                      <label
+                        htmlFor="stu-reg-name"
+                        className="block text-[11px] font-semibold text-stone-700 mb-0.5"
+                      >
                         Full Name
                       </label>
                       <input
+                        id="stu-reg-name"
                         type="text"
                         required
                         value={stuName}
@@ -900,23 +987,40 @@ export function AuthScreen({
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-700 mb-1">
+                      <label
+                        htmlFor="stu-reg-usn"
+                        className="block text-[11px] font-semibold text-stone-700 mb-0.5"
+                      >
                         USN
                       </label>
                       <input
+                        id="stu-reg-usn"
                         type="text"
                         required
                         value={stuUsn}
-                        onChange={(e) => setStuUsn(e.target.value)}
-                        placeholder="2VD23CS045"
+                        onChange={(e) => {
+                          const nextUsn = e.target.value;
+                          setStuBranch((prev) =>
+                            syncBranchWithUsn(stuUsn, nextUsn, prev),
+                          );
+                          setStuSemester((prev) =>
+                            syncSemesterWithUsn(stuUsn, nextUsn, prev),
+                          );
+                          setStuUsn(nextUsn);
+                        }}
+                        placeholder="2VD24CS067"
                         className={`${COMPACT_INPUT_CLASS} font-mono`}
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-700 mb-1">
+                      <label
+                        htmlFor="stu-reg-branch"
+                        className="block text-[11px] font-semibold text-stone-700 mb-0.5"
+                      >
                         Branch
                       </label>
                       <select
+                        id="stu-reg-branch"
                         value={stuBranch}
                         onChange={(e) => setStuBranch(e.target.value as BranchCode)}
                         className={COMPACT_INPUT_CLASS}
@@ -929,137 +1033,72 @@ export function AuthScreen({
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-700 mb-1">
+                      <label
+                        htmlFor="stu-reg-semester"
+                        className="block text-[11px] font-semibold text-stone-700 mb-0.5"
+                      >
                         Semester
                       </label>
-                      <input
-                        type="number"
-                        min={1}
-                        max={8}
+                      <select
+                        id="stu-reg-semester"
                         value={stuSemester}
                         onChange={(e) => setStuSemester(Number(e.target.value))}
-                        className={`${COMPACT_INPUT_CLASS} tabular-nums`}
+                        className={COMPACT_INPUT_CLASS}
+                      >
+                        {SEMESTER_OPTIONS.map((sem) => (
+                          <option key={sem.value} value={sem.value}>
+                            {sem.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="stu-reg-phone"
+                        className="block text-[11px] font-semibold text-stone-700 mb-0.5"
+                      >
+                        Phone Number
+                      </label>
+                      <IndianPhoneInput
+                        id="stu-reg-phone"
+                        required
+                        value={stuPhone}
+                        onChange={setStuPhone}
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-stone-700 mb-1">
-                        Email
+                      <label
+                        htmlFor="stu-reg-email"
+                        className="block text-[11px] font-semibold text-stone-700 mb-0.5"
+                      >
+                        College Email
                       </label>
                       <input
+                        id="stu-reg-email"
                         type="email"
                         required
                         value={stuEmail}
                         onChange={(e) => setStuEmail(e.target.value)}
+                        placeholder="name@klsvdit.edu.in"
                         className={COMPACT_INPUT_CLASS}
                       />
                     </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-stone-700 mb-1">
+                    <div className="sm:col-span-2">
+                      <label
+                        htmlFor="stu-reg-password"
+                        className="block text-[11px] font-semibold text-stone-700 mb-0.5"
+                      >
                         Password
                       </label>
-                      <input
-                        type="password"
+                      <PasswordInput
+                        id="stu-reg-password"
                         required
                         minLength={4}
                         value={stuPassword}
-                        onChange={(e) => setStuPassword(e.target.value)}
+                        onChange={setStuPassword}
                         className={COMPACT_INPUT_CLASS}
                       />
                     </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-stone-700 mb-1">
-                        Domain
-                      </label>
-                      <DomainSelect
-                        id="student-registration-domain"
-                        value={stuDomain}
-                        onChange={setStuDomain}
-                        className={COMPACT_INPUT_CLASS}
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-stone-700 mb-1">
-                        Skills
-                      </label>
-                      <SkillPicker
-                        id="student-registration-skills"
-                        skills={stuSkills}
-                        onChange={setStuSkills}
-                        className={COMPACT_INPUT_CLASS}
-                      />
-                    </div>
-                  </div>
-
-                  <fieldset className="space-y-2 border-t border-[#EEE9DC] pt-3">
-                    <legend className="text-xs font-semibold text-stone-700">
-                      Select Your Mentorship Goals
-                    </legend>
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      {MENTORSHIP_GOALS.map((goal) => (
-                        <label
-                          key={goal}
-                          className="inline-flex items-center gap-2 text-xs text-stone-700"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={stuGoals.includes(goal)}
-                            onChange={(event) =>
-                              setStuGoals((current) =>
-                                event.target.checked
-                                  ? [...current, goal]
-                                  : current.filter((item) => item !== goal),
-                              )
-                            }
-                            className="h-3.5 w-3.5 accent-emerald-800"
-                          />
-                          {goal}
-                        </label>
-                      ))}
-                    </div>
-                    {stuGoals.includes('Other') && (
-                      <input
-                        type="text"
-                        required
-                        maxLength={240}
-                        value={stuCustomGoal}
-                        onChange={(event) => setStuCustomGoal(event.target.value)}
-                        placeholder="Describe your mentorship requirement"
-                        className={COMPACT_INPUT_CLASS}
-                      />
-                    )}
-                  </fieldset>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-stone-700 mb-1">
-                      Resume PDF (optional, max 2 MB)
-                    </label>
-                    <input
-                      type="file"
-                      accept="application/pdf,.pdf"
-                      onChange={(event) => {
-                        const file = event.target.files?.[0] ?? null;
-                        if (
-                          file &&
-                          ((file.type && file.type !== 'application/pdf') ||
-                            !/\.pdf$/i.test(file.name) ||
-                            file.size === 0 ||
-                            file.size > 2 * 1024 * 1024)
-                        ) {
-                          setError('Choose a non-empty PDF file up to 2 MB.');
-                          event.target.value = '';
-                          setStuResumeFile(null);
-                          return;
-                        }
-                        setError(null);
-                        setStuResumeFile(file);
-                      }}
-                      className="block w-full text-xs text-stone-700 file:mr-3 file:rounded-md file:border file:border-[#E5DFD0] file:bg-[#FAF7F0] file:px-3 file:py-1.5 file:text-xs"
-                    />
-                    {stuResumeFile && (
-                      <p className="mt-1 text-[11px] text-stone-500">
-                        {stuResumeFile.name}
-                      </p>
-                    )}
                   </div>
 
                   {error && (
@@ -1096,15 +1135,28 @@ export function AuthScreen({
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-stone-700 mb-0.5">
+                      <label
+                        htmlFor="alu-reg-usn"
+                        className="block text-[11px] font-semibold text-stone-700 mb-0.5"
+                      >
                         USN
                       </label>
                       <input
+                        id="alu-reg-usn"
                         type="text"
                         required
                         value={aluUsn}
-                        onChange={(e) => setAluUsn(e.target.value)}
-                        placeholder="2VD19CS014"
+                        onChange={(e) => {
+                          const nextUsn = e.target.value;
+                          setAluBranch((prev) =>
+                            syncBranchWithUsn(aluUsn, nextUsn, prev),
+                          );
+                          setAluGradYear((prev) =>
+                            syncGraduationYearWithUsn(aluUsn, nextUsn, prev),
+                          );
+                          setAluUsn(nextUsn);
+                        }}
+                        placeholder="2VD22CI054"
                         className={`${COMPACT_INPUT_CLASS} font-mono`}
                       />
                     </div>
@@ -1139,22 +1191,28 @@ export function AuthScreen({
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-stone-700 mb-0.5">
-                        Phone Number (optional)
+                      <label
+                        htmlFor="alu-reg-phone"
+                        className="block text-[11px] font-semibold text-stone-700 mb-0.5"
+                      >
+                        Phone Number
                       </label>
-                      <input
-                        type="text"
+                      <IndianPhoneInput
+                        id="alu-reg-phone"
+                        required
                         value={aluPhone}
-                        onChange={(e) => setAluPhone(e.target.value)}
-                        placeholder="+91 98..."
-                        className={COMPACT_INPUT_CLASS}
+                        onChange={setAluPhone}
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-stone-700 mb-0.5">
+                      <label
+                        htmlFor="alu-reg-email"
+                        className="block text-[11px] font-semibold text-stone-700 mb-0.5"
+                      >
                         Email
                       </label>
                       <input
+                        id="alu-reg-email"
                         type="email"
                         required
                         value={aluEmail}
@@ -1162,16 +1220,19 @@ export function AuthScreen({
                         className={COMPACT_INPUT_CLASS}
                       />
                     </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-stone-700 mb-0.5">
+                    <div className="sm:col-span-2">
+                      <label
+                        htmlFor="alu-reg-password"
+                        className="block text-[11px] font-semibold text-stone-700 mb-0.5"
+                      >
                         Password
                       </label>
-                      <input
-                        type="password"
+                      <PasswordInput
+                        id="alu-reg-password"
                         required
                         minLength={4}
                         value={aluPassword}
-                        onChange={(e) => setAluPassword(e.target.value)}
+                        onChange={setAluPassword}
                         className={COMPACT_INPUT_CLASS}
                       />
                     </div>

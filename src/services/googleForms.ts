@@ -1,4 +1,10 @@
-import type { BranchCode, FormResponsePreview, SeniorIntakeForm } from '../types';
+import {
+  BRANCH_CODES,
+  type BranchCode,
+  type FormResponsePreview,
+  type SeniorIntakeForm,
+} from '../types';
+import { deriveGraduationYearFromUsn } from '../utils/usn';
 
 const FORMS_API_BASE = 'https://forms.googleapis.com/v1/forms';
 
@@ -35,14 +41,28 @@ interface GoogleFormResponseItem {
   answers?: Record<string, GoogleFormResponseAnswer>;
 }
 
-const VALID_BRANCHES: BranchCode[] = ['CSE', 'ISE', 'ECE', 'ME', 'EEE'];
+const VALID_BRANCHES: BranchCode[] = BRANCH_CODES;
 
 function normalizeBranch(raw: string): BranchCode {
   const upper = raw.trim().toUpperCase();
-  if (VALID_BRANCHES.includes(upper as BranchCode)) {
-    return upper as BranchCode;
+  const compact = upper.replace(/\s+/g, '');
+  if (VALID_BRANCHES.includes(compact as BranchCode)) {
+    return compact as BranchCode;
   }
-  if (upper.includes('INFO')) return 'ISE';
+  if (
+    upper.includes('AIML') ||
+    upper.includes('AI/ML') ||
+    upper.includes('ARTIFICIAL')
+  ) {
+    return 'CSE(AIML)';
+  }
+  if (
+    (upper.includes('CSE') && upper.includes('DS')) ||
+    upper.includes('DATA SCIENCE')
+  ) {
+    return 'CSE(DS)';
+  }
+  if (upper.includes('CIVIL')) return 'CIVIL';
   if (upper.includes('ELEC') && upper.includes('COMM')) return 'ECE';
   if (upper.includes('MECH')) return 'ME';
   if (upper.includes('EEE')) return 'EEE';
@@ -131,13 +151,7 @@ export async function createSeniorIntakeGoogleForm(
               required: true,
               choiceQuestion: {
                 type: 'DROP_DOWN',
-                options: [
-                  { value: 'CSE' },
-                  { value: 'ISE' },
-                  { value: 'ECE' },
-                  { value: 'ME' },
-                  { value: 'EEE' },
-                ],
+                options: VALID_BRANCHES.map((value) => ({ value })),
               },
             },
           },
@@ -375,7 +389,7 @@ export async function fetchSeniorFormResponses(
     const graduationYear =
       Number.isFinite(rawYear) && rawYear >= 1995 && rawYear <= 2035
         ? rawYear
-        : 2022;
+        : (deriveGraduationYearFromUsn(regNumber) ?? 2022);
     const branch = normalizeBranch(getVal('branch'));
     const company = getVal('company') || 'Industry Partner';
     const role = getVal('role') || 'Engineer';

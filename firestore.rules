@@ -60,7 +60,7 @@ service cloud.firestore {
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
         && data.subtitle is string && data.subtitle.size() <= 160
         && data.usn is string && data.usn.size() <= 40
-        && data.branch in ['CSE', 'ISE', 'ECE', 'ME', 'EEE']
+        && data.branch in ['CSE', 'CSE(AIML)', 'CSE(DS)', 'ECE', 'ME', 'EEE', 'CIVIL']
         && data.semester is int && data.semester >= 1 && data.semester <= 8
         && data.targetSkills is list && data.targetSkills.size() <= 15
         && (data.targetSkills.size() == 0 || data.targetSkills[0] is string)
@@ -105,7 +105,7 @@ service cloud.firestore {
         && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
         && data.graduationYear is int && data.graduationYear >= 1995 && data.graduationYear <= 2035
-        && data.branch in ['CSE', 'ISE', 'ECE', 'ME', 'EEE']
+        && data.branch in ['CSE', 'CSE(AIML)', 'CSE(DS)', 'ECE', 'ME', 'EEE', 'CIVIL']
         && data.role is string && data.role.size() >= 1 && data.role.size() <= 120
         && data.company is string && data.company.size() >= 1 && data.company.size() <= 120
         && data.domain is string && data.domain.size() >= 1 && data.domain.size() <= 100
@@ -164,7 +164,7 @@ service cloud.firestore {
         && data.id is string && data.id.size() >= 1 && data.id.size() <= 128
         && data.studentId is string && data.studentId.size() >= 1 && data.studentId.size() <= 128
         && data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 120
-        && data.studentBranch in ['CSE', 'ISE', 'ECE', 'ME', 'EEE']
+        && data.studentBranch in ['CSE', 'CSE(AIML)', 'CSE(DS)', 'ECE', 'ME', 'EEE', 'CIVIL']
         && data.studentSemester is int && data.studentSemester >= 1 && data.studentSemester <= 8
         && data.studentUsn is string && data.studentUsn.size() <= 40
         && data.alumniId is string && data.alumniId.size() >= 1 && data.alumniId.size() <= 128
@@ -172,7 +172,7 @@ service cloud.firestore {
         && data.alumniName is string && data.alumniName.size() >= 1 && data.alumniName.size() <= 120
         && data.alumniRole is string && data.alumniRole.size() >= 1 && data.alumniRole.size() <= 120
         && data.alumniCompany is string && data.alumniCompany.size() >= 1 && data.alumniCompany.size() <= 120
-        && data.alumniBranch in ['CSE', 'ISE', 'ECE', 'ME', 'EEE']
+        && data.alumniBranch in ['CSE', 'CSE(AIML)', 'CSE(DS)', 'ECE', 'ME', 'EEE', 'CIVIL']
         && data.alumniGraduationYear is int && data.alumniGraduationYear >= 1995 && data.alumniGraduationYear <= 2035
         && data.goal in ['Career Guidance', 'Resume Review', 'Internship Referral', 'Project Help']
         && data.message is string && data.message.size() >= 1 && data.message.size() <= 1000

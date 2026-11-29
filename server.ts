@@ -165,6 +165,7 @@ async function startServer() {
       const body = req.body as {
         name?: string;
         email?: string;
+        phone?: string;
         usn?: string;
         branch?: BranchCode;
         semester?: number;
@@ -178,11 +179,14 @@ async function startServer() {
       const session = await postgresStore.registerStudent({
         name: body.name ?? '',
         email: body.email ?? '',
+        phone: body.phone ?? '',
         usn: body.usn ?? '',
         branch: body.branch ?? 'CSE',
         semester: body.semester ?? 6,
-        targetSkills: Array.isArray(body.targetSkills) ? body.targetSkills : ['Python'],
-        targetDomain: body.targetDomain ?? 'Machine Learning & AI',
+        targetSkills: Array.isArray(body.targetSkills)
+          ? body.targetSkills
+          : ['Python', 'Machine Learning'],
+        targetDomain: body.targetDomain ?? 'AI / Machine Learning',
         mentorshipGoals: Array.isArray(body.mentorshipGoals)
           ? body.mentorshipGoals
           : [],

@@ -20,7 +20,24 @@ export type OpportunityType =
   | 'Collaborative Project'
   | 'Other';
 
-export type BranchCode = 'CSE' | 'ISE' | 'ECE' | 'ME' | 'EEE';
+export type BranchCode =
+  | 'CSE'
+  | 'CSE(AIML)'
+  | 'CSE(DS)'
+  | 'ECE'
+  | 'ME'
+  | 'EEE'
+  | 'CIVIL';
+
+export const BRANCH_CODES: BranchCode[] = [
+  'CSE',
+  'CSE(AIML)',
+  'CSE(DS)',
+  'ECE',
+  'ME',
+  'EEE',
+  'CIVIL',
+];
 
 export interface DatabaseHealthStatus {
   status: string;
@@ -96,6 +113,7 @@ export interface StudentTargetProfile {
   id: string;
   name: string;
   email: string;
+  phone?: string;
   usn: string;
   branch: BranchCode;
   semester: number;
