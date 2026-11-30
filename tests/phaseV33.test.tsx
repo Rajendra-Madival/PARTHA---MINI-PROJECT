@@ -186,7 +186,7 @@ describe('Phase V3-3 (Revised): Single Hero arrow, clean V3-2b scenes, and Gate 
 
     expect(container.querySelector('footer')).toBeNull();
     expect(container.querySelector('#scene-hero')?.textContent).toContain(
-      'From Alumni Experience to Student Success',
+      'From Alumini Experience to Student Success',
     );
     expect(container.querySelector('#heading-ashram')?.textContent).toBe('Find your guidance');
 
@@ -284,7 +284,7 @@ describe('Phase V3-3 (Revised): Single Hero arrow, clean V3-2b scenes, and Gate 
     fireEvent.click(dawnToggle);
 
     const joinAlumniBtn = Array.from(container.querySelectorAll('#scene-dawn-lake button')).find(
-      (btn) => btn.textContent?.trim() === 'Join as alumni',
+      (btn) => btn.textContent?.trim() === 'Join as alumini',
     ) as HTMLButtonElement;
     expect(joinAlumniBtn).toBeDefined();
     fireEvent.click(joinAlumniBtn);
@@ -302,7 +302,7 @@ describe('Phase V3-3 (Revised): Single Hero arrow, clean V3-2b scenes, and Gate 
         initialRole="alumni"
       />,
     );
-    expect(authRender.container.textContent).toContain('Alumni Registration');
+    expect(authRender.container.textContent).toContain('Alumini Registration');
   });
 
   it('requests and clears Google Workspace Forms OAuth token without Firebase', async () => {
