@@ -87,7 +87,7 @@ const writeLimiter = createRateLimiter({
   message: 'You are sending updates too quickly. Please pause a moment and try again.',
 });
 
-async function startServer() {
+export function createApp() {
   const app = express();
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '1mb' }));
@@ -1063,6 +1063,13 @@ async function startServer() {
     res.status(500).json({ error: 'Unexpected server error. Please try again.' });
   });
 
+  return app;
+}
+
+export const app = createApp();
+export default app;
+
+async function startLocalServer() {
   const distPath = path.resolve(__dirname, 'dist');
   const isProd = process.env.NODE_ENV === 'production' && fs.existsSync(distPath);
 
@@ -1093,7 +1100,9 @@ function sendPdf(res: Response, resume: StoredResume): void {
   res.send(resume.fileData);
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start PARTHA server:', err);
-  process.exit(1);
-});
+if (!process.env.VERCEL) {
+  startLocalServer().catch((err) => {
+    console.error('Failed to start PARTHA server:', err);
+    process.exit(1);
+  });
+}
