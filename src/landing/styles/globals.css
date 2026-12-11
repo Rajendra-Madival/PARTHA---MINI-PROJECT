@@ -210,6 +210,19 @@
 }
 
 /* Mobile (<768px portrait): height-fit 16:9 box centered on scene key point */
+@media (max-width: 767px) {
+  .partha-landing-v3 .v3-scene-shell {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  .partha-landing-v3 .v3-scene-shell-blended {
+    margin-top: -12vh;
+    margin-top: -12dvh;
+    min-height: 112vh;
+    min-height: 112dvh;
+  }
+}
+
 @media (max-width: 767px) and (max-aspect-ratio: 16 / 9) {
   .partha-landing-v3 .v3-art-box {
     position: absolute;

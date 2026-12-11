@@ -97,7 +97,7 @@ export function StepCard({
         'backdrop-blur-md border transition-all duration-200',
         surfaceClasses,
         expanded
-          ? 'w-[min(340px,calc(100vw-76px))] md:w-[min(340px,calc(100vw-2rem))] max-w-[340px] rounded-2xl p-4 sm:p-5'
+          ? 'w-[min(340px,calc(100vw-76px))] md:w-[min(340px,calc(100vw-2rem))] max-w-[340px] rounded-2xl max-md:p-3.5 p-4 sm:p-5'
           : 'w-fit max-w-[240px] max-h-[64px] rounded-2xl overflow-hidden',
       ].join(' ')}
     >
@@ -146,13 +146,13 @@ export function StepCard({
         id={detailsId}
         hidden={!expanded}
         className={[
-          'mt-3 pt-3 border-t',
+          'mt-3 pt-3 max-md:mt-2 max-md:pt-2 border-t',
           isDark ? 'border-[rgba(212,175,55,0.26)]' : 'border-[rgba(20,56,42,0.16)]',
         ].join(' ')}
       >
         <p
           className={[
-            'text-xs font-semibold uppercase tracking-[0.1em] mb-1.5 m-0',
+            'text-xs font-semibold uppercase tracking-[0.1em] mb-1.5 max-md:mb-1 m-0',
             isDark ? 'text-[var(--c-saffron)]' : 'text-[var(--c-forest)]',
           ].join(' ')}
         >
@@ -169,7 +169,7 @@ export function StepCard({
         </p>
 
         {scene.alumniLine && (
-          <div className="mt-3 pt-3 border-t border-[rgba(20,56,42,0.16)] flex flex-wrap items-center justify-between gap-2">
+          <div className="mt-3 pt-3 max-md:mt-2 max-md:pt-2 border-t border-[rgba(20,56,42,0.16)] flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs font-semibold text-[var(--c-forest-900)] m-0">
               {scene.alumniLine}
             </p>
@@ -177,7 +177,7 @@ export function StepCard({
               <button
                 type="button"
                 onClick={onJoinAlumni}
-                className="min-h-[36px] px-3 rounded-xl text-xs font-semibold border border-[var(--c-forest-900)] bg-[var(--c-brand-green)] text-[var(--c-forest-900)] hover:bg-[#D1FAE5] transition-colors cursor-pointer"
+                className="min-h-[36px] max-md:min-h-[40px] px-3 rounded-xl text-xs font-semibold border border-[var(--c-forest-900)] bg-[var(--c-brand-green)] text-[var(--c-forest-900)] hover:bg-[#D1FAE5] transition-colors cursor-pointer"
               >
                 Join as alumini
               </button>

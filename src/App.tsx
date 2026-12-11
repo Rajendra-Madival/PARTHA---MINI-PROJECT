@@ -733,8 +733,8 @@ export default function App() {
     void ParthaLandingPage;
     if (authGateTarget !== null) {
       return (
-        <div className="min-h-screen bg-[#FAF7F0] text-[#18221D]">
-          <div className="mx-auto max-w-5xl px-4 pt-4">
+        <div className="flex min-h-[100dvh] flex-col bg-[#FAF7F0] text-[#18221D] sm:block sm:min-h-screen">
+          <div className="relative z-20 mx-auto w-full max-w-5xl px-3 pt-3 sm:px-4 sm:pt-4">
             <button
               type="button"
               onClick={() => setAuthGateTarget(null)}
@@ -762,7 +762,12 @@ export default function App() {
     return (
       <Suspense fallback={<div className="min-h-screen bg-[#FAF7F0]" />}>
         <LandingPage
-          onOpenAuth={(mode, role = 'student') => setAuthGateTarget({ mode, role })}
+          onOpenAuth={(mode, role = 'student') => {
+            setAuthGateTarget({ mode, role });
+            if (typeof window !== 'undefined') {
+              window.scrollTo({ top: 0, behavior: 'auto' });
+            }
+          }}
           onSelectGateMode={(mode) =>
             setGateAuthRequest((prev) => ({ mode, nonce: prev.nonce + 1 }))
           }

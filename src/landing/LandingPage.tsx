@@ -373,7 +373,7 @@ export function LandingPage({
                       top: `${wp.yPercent}%`,
                     }}
                     className={[
-                      'pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 max-md:!left-[28px] max-md:!top-[calc(12vh+96px)] w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center font-bold text-base border-2 transition-all duration-200 cursor-pointer',
+                      'pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 max-md:!left-[28px] max-md:!top-[calc(12vh+78px)] w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center font-bold text-base border-2 transition-all duration-200 cursor-pointer',
                       isLit
                         ? 'bg-[var(--c-saffron)] border-[#FFF6E3] text-[var(--c-night-0)] shadow-[0_0_24px_rgba(244,162,27,0.85)]'
                         : 'bg-[rgba(11,16,38,0.68)] border-[var(--c-gold)] text-[#FFF6E3] shadow-[0_0_14px_rgba(212,175,55,0.48)] hover:border-[var(--c-saffron)]',
@@ -397,7 +397,7 @@ export function LandingPage({
                         '--card-y': `${cardPos.yPercent}%`,
                       } as CSSProperties
                     }
-                    className="pointer-events-auto absolute max-md:left-[60px] max-md:right-4 max-md:top-[calc(12vh+72px)] md:left-[var(--card-x)] md:top-[var(--card-y)]"
+                    className="pointer-events-auto absolute max-md:left-[60px] max-md:right-4 max-md:top-[calc(12vh+56px)] md:left-[var(--card-x)] md:top-[var(--card-y)]"
                   >
                     <StepCard
                       scene={scene}
@@ -419,7 +419,7 @@ export function LandingPage({
             data-scene={gateScene.id}
             data-section-mode={gateScene.mode}
             aria-labelledby={`heading-${gateScene.id}`}
-            className="relative -mt-[12vh] h-[112vh] min-h-[112vh] flex flex-col justify-end overflow-hidden"
+            className="relative -mt-[12vh] h-[112vh] min-h-[112vh] max-md:-mt-[12dvh] max-md:h-[112dvh] max-md:min-h-[112dvh] flex flex-col justify-end overflow-hidden"
           >
             <h2 id={`heading-${gateScene.id}`} className="sr-only">
               {gateScene.epicTitle}
@@ -482,7 +482,7 @@ export function LandingPage({
                 opacity: reducedMotion ? 1 : 0,
                 pointerEvents: reducedMotion ? 'auto' : 'none',
               }}
-              className="absolute inset-x-0 bottom-0 h-screen z-40 overflow-hidden bg-[#FAF7F0]"
+              className="absolute inset-x-0 bottom-0 h-screen max-md:h-[100dvh] z-40 overflow-hidden bg-[#FAF7F0]"
             >
               <div
                 data-gate-login-backdrop="true"
@@ -494,17 +494,17 @@ export function LandingPage({
                   alt="PARTHA guiding your journey chariot illustration"
                   loading="lazy"
                   decoding="async"
-                  className="h-full w-full select-none object-cover object-left-top lg:object-contain lg:object-left-top lg:[mask-image:linear-gradient(to_right,black_82%,transparent_100%)]"
+                  className="h-full w-full select-none object-cover max-md:object-bottom max-md:opacity-35 md:object-left-top lg:object-contain lg:object-left-top lg:[mask-image:linear-gradient(to_right,black_82%,transparent_100%)]"
                 />
-                <div className="absolute inset-0 bg-[#FAF7F0]/70 backdrop-blur-[2px] md:bg-gradient-to-r md:from-transparent md:via-[#FAF7F0]/15 md:to-[#FAF7F0]/68 md:backdrop-blur-none" />
+                <div className="absolute inset-0 bg-gradient-to-b from-[#FAF7F0]/95 via-[#FAF7F0]/86 to-[#FAF7F0]/72 backdrop-blur-[2px] md:bg-gradient-to-r md:from-transparent md:via-[#FAF7F0]/15 md:to-[#FAF7F0]/68 md:backdrop-blur-none" />
               </div>
               <div
                 data-gate-login-scroll="true"
-                className="relative z-10 mt-16 h-[calc(100%-4rem)] w-full overflow-y-auto"
+                className="relative z-10 mt-16 h-[calc(100%-4rem)] w-full overflow-y-auto max-md:overscroll-y-contain max-md:touch-pan-y"
               >
                 <div
                   data-gate-login-align="true"
-                  className="mx-auto flex min-h-full w-full max-w-[1380px] justify-center md:justify-end px-4 py-4 sm:px-8 sm:py-6 md:px-10 lg:px-14 xl:px-20"
+                  className="mx-auto flex min-h-full w-full max-w-[1380px] justify-center md:justify-end px-3 py-3 sm:px-8 sm:py-6 md:px-10 lg:px-14 xl:px-20"
                 >
                   <div className="my-auto w-full flex justify-center md:justify-end">
                     {gateAuthSlot ?? <FallbackGateLogin onOpenAuth={onOpenAuth} />}

@@ -55,10 +55,10 @@ const ROLE_TABS: Array<{
 const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
 
 const INPUT_CLASS =
-  'h-9 w-full rounded-lg border border-[#E5DFD0] bg-white px-3 text-sm text-[#18221D] placeholder:text-stone-400 transition-colors focus:border-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-800/10';
+  'h-9 max-sm:h-10 w-full rounded-lg border border-[#E5DFD0] bg-white px-3 text-sm max-sm:text-base text-[#18221D] placeholder:text-stone-400 transition-colors focus:border-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-800/10';
 
 const COMPACT_INPUT_CLASS =
-  'h-9 w-full rounded-lg border border-[#E5DFD0] bg-white px-3 text-[13px] text-[#18221D] placeholder:text-stone-400 transition-colors focus:border-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-800/10';
+  'h-9 max-sm:h-10 w-full rounded-lg border border-[#E5DFD0] bg-white px-3 text-[13px] max-sm:text-base text-[#18221D] placeholder:text-stone-400 transition-colors focus:border-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-800/10';
 
 function IndianPhoneInput({
   id,
@@ -72,7 +72,7 @@ function IndianPhoneInput({
   required?: boolean;
 }) {
   return (
-    <div className="flex h-9 w-full overflow-hidden rounded-lg border border-[#E5DFD0] bg-white transition-colors focus-within:border-emerald-800 focus-within:ring-2 focus-within:ring-emerald-800/10">
+    <div className="flex h-9 max-sm:h-10 w-full overflow-hidden rounded-lg border border-[#E5DFD0] bg-white transition-colors focus-within:border-emerald-800 focus-within:ring-2 focus-within:ring-emerald-800/10">
       <span className="inline-flex items-center border-r border-[#E5DFD0] bg-[#FAF7F0] px-2.5 text-xs font-semibold text-stone-700 select-none">
         +91
       </span>
@@ -88,7 +88,7 @@ function IndianPhoneInput({
         value={value}
         onChange={(e) => onChange(extractIndianPhoneDigits(e.target.value))}
         placeholder="9876543210"
-        className="h-full w-full bg-transparent px-3 text-[13px] text-[#18221D] placeholder:text-stone-400 focus:outline-none tabular-nums"
+        className="h-full w-full bg-transparent px-3 text-[13px] max-sm:text-base text-[#18221D] placeholder:text-stone-400 focus:outline-none tabular-nums"
       />
     </div>
   );
@@ -428,14 +428,14 @@ export function AuthScreen({
           ? 'Admin Setup'
           : 'Admin Sign In';
 
-  const cardPadding = embedded && isRegisterView ? 'p-4 sm:p-5' : 'p-6 sm:p-7';
+  const cardPadding = embedded && isRegisterView ? 'p-3.5 sm:p-5' : 'p-4 sm:p-7';
 
   const authCardContent = (
     <motion.div
       initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: EASE_EDITORIAL }}
-      className={`pointer-events-auto relative z-10 w-full ${cardWidth} ${embedded && isRegisterView ? 'space-y-2.5' : 'space-y-4'} transition-[max-width] duration-300 ease-out`}
+      className={`pointer-events-auto relative z-10 w-full ${cardWidth} ${embedded && isRegisterView ? 'space-y-2.5' : 'space-y-4 max-sm:space-y-2.5'} transition-[max-width] duration-300 ease-out`}
     >
         {/* Prominent Institutional Signature */}
         <div className="flex items-center justify-center gap-4 px-2">
@@ -491,7 +491,7 @@ export function AuthScreen({
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => handleSelectRole(tab.id)}
-                  className={`relative z-10 flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 ${
+                  className={`relative z-10 flex items-center justify-center gap-1.5 rounded-lg py-2 max-sm:min-h-[40px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-800 ${
                     isSelected
                       ? 'text-emerald-900'
                       : 'text-stone-600 hover:text-[#18221D]'
@@ -515,7 +515,7 @@ export function AuthScreen({
             })}
           </div>
 
-          <div className="mt-5 flex items-center justify-between gap-3 border-b border-[#EEE9DC] pb-3.5">
+          <div className="mt-5 max-sm:mt-3.5 flex items-center justify-between gap-2 sm:gap-3 border-b border-[#EEE9DC] pb-3.5 max-sm:pb-2.5">
             <AnimatePresence mode="wait" initial={false}>
               <motion.h1
                 key={headingTitle}
@@ -569,7 +569,7 @@ export function AuthScreen({
                           resetForgotState();
                           switchAuthMode(item.id);
                         }}
-                        className={`relative z-10 rounded-md px-3 py-1 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                        className={`relative z-10 rounded-md px-3 py-1 max-sm:px-3.5 max-sm:py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                           active
                             ? 'text-emerald-900'
                             : 'text-stone-600 hover:text-[#18221D]'
@@ -594,7 +594,7 @@ export function AuthScreen({
               ))}
           </div>
 
-          <div className="mt-4 overflow-hidden">
+          <div className="mt-4 max-sm:mt-3 overflow-hidden">
             <AnimatePresence mode="wait" initial={false} custom={slideDirection}>
               <motion.div
                 key={viewKey}
@@ -785,7 +785,7 @@ export function AuthScreen({
                   <button
                     type="submit"
                     disabled={loading || !dbConnected}
-                    className="group inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-emerald-800 px-4 text-xs font-semibold text-white transition-all hover:bg-emerald-900 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                    className="group inline-flex h-10 max-sm:h-11 w-full items-center justify-center gap-2 rounded-lg bg-emerald-800 px-4 text-xs font-semibold text-white transition-all hover:bg-emerald-900 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
                   >
                     <span>{loading ? 'Signing in...' : 'Sign In'}</span>
                     <ArrowRight
@@ -881,7 +881,7 @@ export function AuthScreen({
                           required
                           readOnly
                           value={resetEmail}
-                          className="w-full rounded-lg border border-[#E5DFD0] bg-[#FAF7F0] px-3 py-2 text-sm text-stone-600 focus:outline-none"
+                          className="w-full rounded-lg border border-[#E5DFD0] bg-[#FAF7F0] px-3 py-2 text-sm max-sm:text-base text-stone-600 focus:outline-none"
                         />
                       </div>
 
@@ -968,9 +968,9 @@ export function AuthScreen({
                   </form>
                 )
               ) : role === 'student' ? (
-                <form onSubmit={handleStudentRegister} className="my-auto space-y-3">
-                  <div className="grid grid-cols-1 gap-x-3 gap-y-2.5 sm:grid-cols-2">
-                    <div>
+                <form onSubmit={handleStudentRegister} className="my-auto space-y-3 max-sm:space-y-2.5">
+                  <div className="grid grid-cols-2 gap-x-2.5 gap-y-2 sm:gap-x-3 sm:gap-y-2.5">
+                    <div className="col-span-2 sm:col-span-1">
                       <label
                         htmlFor="stu-reg-name"
                         className="block text-[11px] font-semibold text-stone-700 mb-0.5"
@@ -986,7 +986,7 @@ export function AuthScreen({
                         className={COMPACT_INPUT_CLASS}
                       />
                     </div>
-                    <div>
+                    <div className="col-span-2 sm:col-span-1">
                       <label
                         htmlFor="stu-reg-usn"
                         className="block text-[11px] font-semibold text-stone-700 mb-0.5"
@@ -1012,7 +1012,7 @@ export function AuthScreen({
                         className={`${COMPACT_INPUT_CLASS} font-mono`}
                       />
                     </div>
-                    <div>
+                    <div className="col-span-1">
                       <label
                         htmlFor="stu-reg-branch"
                         className="block text-[11px] font-semibold text-stone-700 mb-0.5"
@@ -1032,7 +1032,7 @@ export function AuthScreen({
                         ))}
                       </select>
                     </div>
-                    <div>
+                    <div className="col-span-1">
                       <label
                         htmlFor="stu-reg-semester"
                         className="block text-[11px] font-semibold text-stone-700 mb-0.5"
@@ -1052,7 +1052,7 @@ export function AuthScreen({
                         ))}
                       </select>
                     </div>
-                    <div>
+                    <div className="col-span-2 sm:col-span-1">
                       <label
                         htmlFor="stu-reg-phone"
                         className="block text-[11px] font-semibold text-stone-700 mb-0.5"
@@ -1066,7 +1066,7 @@ export function AuthScreen({
                         onChange={setStuPhone}
                       />
                     </div>
-                    <div>
+                    <div className="col-span-2 sm:col-span-1">
                       <label
                         htmlFor="stu-reg-email"
                         className="block text-[11px] font-semibold text-stone-700 mb-0.5"
@@ -1083,7 +1083,7 @@ export function AuthScreen({
                         className={COMPACT_INPUT_CLASS}
                       />
                     </div>
-                    <div className="sm:col-span-2">
+                    <div className="col-span-2">
                       <label
                         htmlFor="stu-reg-password"
                         className="block text-[11px] font-semibold text-stone-700 mb-0.5"
@@ -1110,7 +1110,7 @@ export function AuthScreen({
                   <button
                     type="submit"
                     disabled={loading || !dbConnected}
-                    className="group inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-emerald-800 px-4 text-xs font-semibold text-white transition-all hover:bg-emerald-900 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                    className="group inline-flex h-10 max-sm:h-11 w-full items-center justify-center gap-2 rounded-lg bg-emerald-800 px-4 text-xs font-semibold text-white transition-all hover:bg-emerald-900 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
                   >
                     <span>{loading ? 'Creating account...' : 'Register'}</span>
                     <ArrowRight
@@ -1120,9 +1120,9 @@ export function AuthScreen({
                   </button>
                 </form>
               ) : (
-                <form onSubmit={handleAlumniRegister} className="my-auto space-y-3">
-                  <div className="grid grid-cols-1 gap-x-3 gap-y-2.5 sm:grid-cols-2">
-                    <div>
+                <form onSubmit={handleAlumniRegister} className="my-auto space-y-3 max-sm:space-y-2.5">
+                  <div className="grid grid-cols-2 gap-x-2.5 gap-y-2 sm:gap-x-3 sm:gap-y-2.5">
+                    <div className="col-span-2 sm:col-span-1">
                       <label className="block text-[11px] font-semibold text-stone-700 mb-0.5">
                         Full Name
                       </label>
@@ -1134,7 +1134,7 @@ export function AuthScreen({
                         className={COMPACT_INPUT_CLASS}
                       />
                     </div>
-                    <div>
+                    <div className="col-span-2 sm:col-span-1">
                       <label
                         htmlFor="alu-reg-usn"
                         className="block text-[11px] font-semibold text-stone-700 mb-0.5"
@@ -1160,7 +1160,7 @@ export function AuthScreen({
                         className={`${COMPACT_INPUT_CLASS} font-mono`}
                       />
                     </div>
-                    <div>
+                    <div className="col-span-1">
                       <label className="block text-[11px] font-semibold text-stone-700 mb-0.5">
                         Branch
                       </label>
@@ -1176,7 +1176,7 @@ export function AuthScreen({
                         ))}
                       </select>
                     </div>
-                    <div>
+                    <div className="col-span-1">
                       <label className="block text-[11px] font-semibold text-stone-700 mb-0.5">
                         Graduation Year
                       </label>
@@ -1190,7 +1190,7 @@ export function AuthScreen({
                         className={`${COMPACT_INPUT_CLASS} tabular-nums`}
                       />
                     </div>
-                    <div>
+                    <div className="col-span-2 sm:col-span-1">
                       <label
                         htmlFor="alu-reg-phone"
                         className="block text-[11px] font-semibold text-stone-700 mb-0.5"
@@ -1204,7 +1204,7 @@ export function AuthScreen({
                         onChange={setAluPhone}
                       />
                     </div>
-                    <div>
+                    <div className="col-span-2 sm:col-span-1">
                       <label
                         htmlFor="alu-reg-email"
                         className="block text-[11px] font-semibold text-stone-700 mb-0.5"
@@ -1220,7 +1220,7 @@ export function AuthScreen({
                         className={COMPACT_INPUT_CLASS}
                       />
                     </div>
-                    <div className="sm:col-span-2">
+                    <div className="col-span-2">
                       <label
                         htmlFor="alu-reg-password"
                         className="block text-[11px] font-semibold text-stone-700 mb-0.5"
@@ -1247,7 +1247,7 @@ export function AuthScreen({
                   <button
                     type="submit"
                     disabled={loading || !dbConnected}
-                    className="group inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-emerald-800 px-4 text-xs font-semibold text-white transition-all hover:bg-emerald-900 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                    className="group inline-flex h-10 max-sm:h-11 w-full items-center justify-center gap-2 rounded-lg bg-emerald-800 px-4 text-xs font-semibold text-white transition-all hover:bg-emerald-900 active:scale-[0.99] disabled:opacity-60 cursor-pointer"
                   >
                     <span>{loading ? 'Submitting...' : 'Register'}</span>
                     <ArrowRight
@@ -1317,18 +1317,18 @@ export function AuthScreen({
   }
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#FAF7F0] text-[#18221D]">
+    <div className="relative min-h-[calc(100dvh-56px)] sm:min-h-screen w-full overflow-x-hidden bg-[#FAF7F0] text-[#18221D]">
       <img
         src="/assets/aistudio/24506908-d5d7-4763-8b9b-3051f12b91ef_71482280.png"
         alt="PARTHA guiding your journey chariot illustration"
         referrerPolicy="no-referrer"
-        className="pointer-events-none fixed inset-0 h-full w-full select-none object-cover object-left lg:object-center"
+        className="pointer-events-none fixed inset-0 h-full w-full select-none object-cover max-sm:object-bottom max-sm:opacity-35 sm:object-left lg:object-center"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-[#FAF7F0]/75 backdrop-blur-[2px] lg:bg-gradient-to-r lg:from-transparent lg:via-[#FAF7F0]/25 lg:to-[#FAF7F0]/70 lg:backdrop-blur-none"
+        className="pointer-events-none fixed inset-0 bg-[#FAF7F0]/88 backdrop-blur-[2px] sm:bg-[#FAF7F0]/75 lg:bg-gradient-to-r lg:from-transparent lg:via-[#FAF7F0]/25 lg:to-[#FAF7F0]/70 lg:backdrop-blur-none"
       />
-      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[1380px] items-center justify-center px-4 py-8 sm:px-8 lg:justify-end lg:px-14 xl:px-20">
+      <div className="relative z-10 mx-auto flex min-h-[calc(100dvh-56px)] sm:min-h-screen w-full max-w-[1380px] items-center justify-center px-3 py-4 sm:px-8 sm:py-8 lg:justify-end lg:px-14 xl:px-20">
         {authCardContent}
       </div>
     </div>
