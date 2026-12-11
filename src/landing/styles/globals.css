@@ -213,13 +213,13 @@
 @media (max-width: 767px) {
   .partha-landing-v3 .v3-scene-shell {
     min-height: 100vh;
-    min-height: 100dvh;
+    min-height: 100svh;
   }
   .partha-landing-v3 .v3-scene-shell-blended {
     margin-top: -12vh;
-    margin-top: -12dvh;
+    margin-top: -12svh;
     min-height: 112vh;
-    min-height: 112dvh;
+    min-height: 112svh;
   }
 }
 

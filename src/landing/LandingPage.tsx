@@ -158,7 +158,7 @@ export function LandingPage({
           const flashEl = gateEl.querySelector<HTMLElement>('[data-gate-flash="true"]');
           const loginEl = gateEl.querySelector<HTMLElement>('[data-gate-login-overlay="true"]');
 
-          if (closedEl) closedEl.style.opacity = String(1 - doorP);
+          if (closedEl) closedEl.style.opacity = doorP >= 0.98 ? '0' : '1';
           if (openEl) openEl.style.opacity = String(doorP);
           if (ringEl) ringEl.style.opacity = String(Math.max(0, 1 - doorP * 1.4));
 
@@ -419,7 +419,7 @@ export function LandingPage({
             data-scene={gateScene.id}
             data-section-mode={gateScene.mode}
             aria-labelledby={`heading-${gateScene.id}`}
-            className="relative -mt-[12vh] h-[112vh] min-h-[112vh] max-md:-mt-[12dvh] max-md:h-[112dvh] max-md:min-h-[112dvh] flex flex-col justify-end overflow-hidden"
+            className="relative -mt-[12vh] h-[112vh] min-h-[112vh] max-md:-mt-[12svh] max-md:h-[112svh] max-md:min-h-[112svh] flex flex-col justify-end overflow-hidden"
           >
             <h2 id={`heading-${gateScene.id}`} className="sr-only">
               {gateScene.epicTitle}
@@ -458,7 +458,7 @@ export function LandingPage({
                 </button>
               </div>
 
-              <div className="relative z-[7] md:flex-1 md:min-h-0 max-md:h-[calc(146vw*1072/1920)] max-md:max-h-[65vh] w-full flex items-end justify-center">
+              <div className="relative z-[7] md:flex-1 md:min-h-0 max-md:h-[52svh] max-md:max-h-[58svh] w-full flex items-end justify-center">
                 <GateArtworkStage config={gateArt} reducedMotion={reducedMotion} />
               </div>
             </div>

@@ -171,7 +171,7 @@ export const SCENE_ARTWORKS: Record<SceneId, SceneArtworkConfig> = {
       fore: sceneLayer('s3-fore'),
     },
     parallax: { sky: 0.015, land: 0.035, fore: 0.04 },
-    focusXPercent: 58,
+    focusXPercent: 55,
     landShiftY: 16,
     landHeightPercent: 106,
     horizonGlow: true,

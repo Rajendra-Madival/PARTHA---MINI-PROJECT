@@ -44,28 +44,47 @@ function buildBowAndCurvePath(
   // Segment 0: straight bow shot forward into the open sky
   let d = `M ${origin.x.toFixed(1)} ${origin.y.toFixed(1)} L ${launchPt.x.toFixed(1)} ${launchPt.y.toFixed(1)}`;
 
-  // Segment 1: C1-smooth, broad sweeping curve from the straight sky shot down to Stop 1
-  const dx0 = launchPt.x - origin.x;
-  const dy0 = launchPt.y - origin.y;
-  const len0 = Math.hypot(dx0, dy0) || 1;
-  const ux = dx0 / len0;
-  const uy = dy0 / len0;
-  const tangentLead = isMobile ? 42 : Math.min(72, len0 * 0.18);
-
-  const firstStop = stops[0];
-  const dy1 = firstStop.y - launchPt.y;
-  const c1x = launchPt.x + ux * tangentLead;
-  const c1y = launchPt.y + uy * tangentLead;
-  const c2x = isMobile ? firstStop.x : firstStop.x + (launchPt.x - firstStop.x) * 0.14;
-  const c2y = firstStop.y - dy1 * 0.52;
-  d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${firstStop.x.toFixed(1)} ${firstStop.y.toFixed(1)}`;
-
   if (isMobile) {
+    // Graceful wide parabolic arc on narrow screens so the arrow never kinks into a sharp bend
+    const firstStop = stops[0];
+    const dy1 = Math.max(180, firstStop.y - launchPt.y);
+    const leadX = Math.min(22, Math.max(12, firstStop.x < launchPt.x ? 22 : 16));
+    const c1x = launchPt.x + leadX;
+    const c1y = launchPt.y;
+    const midX = Math.round((launchPt.x + firstStop.x) * 0.56);
+    const midY = Math.round(launchPt.y + dy1 * 0.48);
+    const c2x = Math.round(launchPt.x - leadX * 0.35);
+    const c2y = Math.round(launchPt.y + dy1 * 0.22);
+    // Exact C1 reflection across `mid` so Segment 1a -> 1b is completely seamless
+    const c3x = Math.max(firstStop.x, midX - (c2x - midX));
+    const c3y = midY + (midY - c2y);
+    const c4x = firstStop.x;
+    const c4y = Math.round(firstStop.y - dy1 * 0.14);
+
+    d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${midX.toFixed(1)} ${midY.toFixed(1)}`;
+    d += ` C ${c3x.toFixed(1)} ${c3y.toFixed(1)}, ${c4x.toFixed(1)} ${c4y.toFixed(1)}, ${firstStop.x.toFixed(1)} ${firstStop.y.toFixed(1)}`;
+
     for (let i = 1; i < stops.length; i += 1) {
       d += ` L ${stops[i].x.toFixed(1)} ${stops[i].y.toFixed(1)}`;
     }
     return d;
   }
+
+  // Segment 1 (desktop): C1-smooth, broad sweeping curve from the straight sky shot down to Stop 1
+  const dx0 = launchPt.x - origin.x;
+  const dy0 = launchPt.y - origin.y;
+  const len0 = Math.hypot(dx0, dy0) || 1;
+  const ux = dx0 / len0;
+  const uy = dy0 / len0;
+  const tangentLead = Math.min(72, len0 * 0.18);
+
+  const firstStop = stops[0];
+  const dy1 = firstStop.y - launchPt.y;
+  const c1x = launchPt.x + ux * tangentLead;
+  const c1y = launchPt.y + uy * tangentLead;
+  const c2x = firstStop.x + (launchPt.x - firstStop.x) * 0.14;
+  const c2y = firstStop.y - dy1 * 0.52;
+  d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${firstStop.x.toFixed(1)} ${firstStop.y.toFixed(1)}`;
 
   for (let i = 1; i < stops.length; i += 1) {
     const prev = stops[i - 1];
@@ -430,6 +449,7 @@ export function ArrowsPathOverlay({
     );
   }, [updateLitStops]);
 
+  const lastWidthRef = useRef<number>(0);
   const recomputePath = useCallback(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -442,6 +462,7 @@ export function ArrowsPathOverlay({
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
     const width = Math.max(1, Math.round(cRect.width));
     const height = Math.max(container.scrollHeight, Math.round(cRect.height));
+    lastWidthRef.current = width;
 
     const toPoint = (el: HTMLElement) => {
       const r = el.getBoundingClientRect();
@@ -458,8 +479,8 @@ export function ArrowsPathOverlay({
     const originPt =
       hasRamaRect && ramaRect
         ? {
-            x: ramaRect.left + ramaRect.width * 1.06 - cRect.left,
-            y: ramaRect.top + ramaRect.height * 0.308 - cRect.top,
+            x: ramaRect.left + ramaRect.width * (isMobile ? 1.02 : 1.06) - cRect.left,
+            y: ramaRect.top + ramaRect.height * (isMobile ? 0.305 : 0.308) - cRect.top,
           }
         : toPoint(originEl);
 
@@ -473,8 +494,8 @@ export function ArrowsPathOverlay({
 
     const launchPt = isMobile
       ? {
-          x: Math.min(width - 42, originPt.x + Math.max(105, width * 0.36)),
-          y: originPt.y - 10,
+          x: Math.min(width - 44, originPt.x + 28),
+          y: originPt.y,
         }
       : {
           x: Math.min(width - 72, originPt.x + Math.max(280, width * 0.36)),
@@ -541,9 +562,12 @@ export function ArrowsPathOverlay({
         : [0.28, 0.48, 0.68, 0.85, 1];
 
     const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
-    const stopScrollYs = geometry.stopDocYs.map((docY, idx) =>
-      Math.max(120, Math.round(docY - vh * (idx === 4 ? 0.36 : 0.48))),
-    );
+    const stopScrollYs = geometry.stopDocYs.map((docY, idx) => {
+      if (geometry.isMobile && idx === 4) {
+        return Math.max(120, Math.round(docY - vh * 0.68));
+      }
+      return Math.max(120, Math.round(docY - vh * (idx === 4 ? 0.36 : 0.48)));
+    });
 
     let endX = geometry.endX;
     let endY = geometry.endY;
@@ -636,16 +660,19 @@ export function ArrowsPathOverlay({
     const onResize = () => {
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {
+        const currentWidth = Math.round(container.getBoundingClientRect().width);
+        const isPhone = typeof window !== 'undefined' && window.innerWidth < 768;
+        // On mobile portrait, vertical scroll collapses/expands the URL bar without changing width;
+        // skip recomputing mid-scroll so pinned ScrollTriggers never shift the SVG path.
+        if (
+          isPhone &&
+          lastWidthRef.current > 0 &&
+          Math.abs(currentWidth - lastWidthRef.current) < 2 &&
+          metricsRef.current.totalLength > 0
+        ) {
+          return;
+        }
         recomputePath();
-    const rafId = window.requestAnimationFrame(() => {
-      recomputePath();
-    });
-
-    const ramaImg = container.querySelector<HTMLImageElement>('[data-prop="rama-ready"]');
-    const onRamaLoad = () => recomputePath();
-    if (ramaImg && !ramaImg.complete) {
-      ramaImg.addEventListener('load', onRamaLoad, { once: true });
-    }
       }, 150);
     };
 

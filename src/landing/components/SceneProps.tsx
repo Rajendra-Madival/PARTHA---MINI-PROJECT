@@ -268,7 +268,7 @@ export function GateArtworkStage({
           {/* Centered Gate artwork zooming smoothly into the doorway center (50% 65%) */}
           <div
             data-gate-wrapper="true"
-            className="pointer-events-none relative shrink-0 h-full max-md:w-[146vw] max-md:h-auto max-md:max-h-full"
+            className="pointer-events-none relative shrink-0 h-full max-md:w-auto max-md:h-full max-md:[mask-image:linear-gradient(to_bottom,transparent_0%,black_5%,black_100%)]"
             style={{
               transformOrigin: '50% 65%',
               aspectRatio: `${config.gate.closed.width} / ${config.gate.closed.height}`,
